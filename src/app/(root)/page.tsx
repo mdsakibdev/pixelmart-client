@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Hero from "@/components/home/hero";
 import ProductCard from "@/components/products/product-card";
+import TrendingMarquee from "@/components/home/trending-marquee";
 import {
   getCategories,
   getFeaturedProducts,
@@ -63,8 +64,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Trending Products */}
-      <section className="bg-white py-16">
+      {/* Trending Products — two marquee rows, opposite directions */}
+      <section className="overflow-hidden bg-white py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-end justify-between">
             <div>
@@ -82,12 +83,10 @@ export default async function HomePage() {
               View all <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
+        </div>
 
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {trending.slice(0, 8).map((product) => (
-              <ProductCard key={product._id} product={product} />
-            ))}
-          </div>
+        <div className="mt-10">
+          <TrendingMarquee products={trending} />
         </div>
       </section>
     </>
