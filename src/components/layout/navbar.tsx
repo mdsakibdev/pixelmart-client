@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronDown, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
+import { ChevronDown, LayoutDashboard, LogOut, Menu, ShoppingCart, X } from "lucide-react";
+import { useCart } from "@/context/cart-context";
 import { useSession, signOut } from "@/lib/auth-client";
 
 const links = [
@@ -36,6 +37,7 @@ export default function Navbar() {
   const { data: session, isPending } = useSession();
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { items } = useCart();
 
   const user = session?.user;
   const role = (user as { role?: string } | undefined)?.role || "buyer";
@@ -71,6 +73,19 @@ export default function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
+          <Link
+            href="/cart"
+            aria-label="Cart"
+            className="relative mr-1 flex h-10 w-10 items-center justify-center rounded-full text-[rgb(68,64,60)] transition hover:bg-[rgb(238,242,255)] hover:text-[rgb(67,56,202)]"
+          >
+            <ShoppingCart className="h-5 w-5" />
+            {items.length > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-[rgb(245,158,11)] text-[11px] font-bold text-[rgb(28,25,23)]">
+                {items.length}
+              </span>
+            )}
+          </Link>
+
           {isPending ? (
             <span className="h-10 w-28 animate-pulse rounded-full bg-[rgb(238,242,255)]" />
           ) : user ? (

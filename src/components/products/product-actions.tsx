@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Download, Heart, ShieldCheck, ShoppingCart, Zap } from "lucide-react";
 import { useSession } from "@/lib/auth-client";
+import { useCart } from "@/context/cart-context";
 import type { Product } from "@/types";
 
 // Gallery + buy actions need clicks, so this part is a Client
@@ -50,6 +51,7 @@ export function ProductGallery({ product }: { product: Product }) {
 export function ProductActions({ product }: { product: Product }) {
   const router = useRouter();
   const { data: session } = useSession();
+  const { addToCart, isInCart } = useCart();
   const discount = product.oldPrice
     ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)
     : 0;
@@ -65,11 +67,17 @@ export function ProductActions({ product }: { product: Product }) {
 
   function handleBuyNow() {
     if (requireLogin()) return;
-    toast.info("Checkout is coming in the next step");
+    addToCart(product);
+    router.push("/cart");
   }
 
   function handleAddToCart() {
     if (requireLogin()) return;
+    if (isInCart(product._id)) {
+      toast.info("Already in your cart");
+      return;
+    }
+    addToCart(product);
     toast.success("Added to cart");
   }
 
