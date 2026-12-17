@@ -56,3 +56,7 @@ export function getProducts(filters: ProductFilters) {
   });
   return fetchData<ProductsResponse>(`/api/products?${params.toString()}`);
 }
+
+export function getProduct(id: string) {
+  return fetchData<Product>(`/api/products/${id}`);
+}
