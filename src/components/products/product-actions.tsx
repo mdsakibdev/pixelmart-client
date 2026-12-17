@@ -51,7 +51,7 @@ export function ProductGallery({ product }: { product: Product }) {
 export function ProductActions({ product }: { product: Product }) {
   const router = useRouter();
   const { data: session } = useSession();
-  const { addToCart, isInCart } = useCart();
+  const { addToCart, isInCart, toggleWishlist, isInWishlist } = useCart();
   const discount = product.oldPrice
     ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)
     : 0;
@@ -132,11 +132,21 @@ export function ProductActions({ product }: { product: Product }) {
           <ShoppingCart className="h-5 w-5" /> Add to Cart
         </button>
         <button
-          onClick={() => toast.success("Saved to wishlist")}
-          aria-label="Add to wishlist"
-          className="flex w-12 items-center justify-center rounded-full border border-[rgb(231,224,213)] text-[rgb(120,113,108)] transition hover:border-[rgb(239,68,68)] hover:text-[rgb(239,68,68)]"
+          onClick={() => {
+            if (requireLogin()) return;
+            const added = toggleWishlist(product);
+            toast.success(added ? "Saved to wishlist" : "Removed from wishlist");
+          }}
+          aria-label="Toggle wishlist"
+          className={`flex w-12 items-center justify-center rounded-full border transition ${
+            isInWishlist(product._id)
+              ? "border-[rgb(239,68,68)] bg-[rgb(254,226,226)] text-[rgb(239,68,68)]"
+              : "border-[rgb(231,224,213)] text-[rgb(120,113,108)] hover:border-[rgb(239,68,68)] hover:text-[rgb(239,68,68)]"
+          }`}
         >
-          <Heart className="h-5 w-5" />
+          <Heart
+            className={`h-5 w-5 ${isInWishlist(product._id) ? "fill-[rgb(239,68,68)]" : ""}`}
+          />
         </button>
       </div>
 

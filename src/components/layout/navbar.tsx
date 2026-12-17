@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronDown, LayoutDashboard, LogOut, Menu, ShoppingCart, X } from "lucide-react";
+import { ChevronDown, LayoutDashboard, LogOut, Menu, Heart, ShoppingCart, X } from "lucide-react";
 import { useCart } from "@/context/cart-context";
 import { useSession, signOut } from "@/lib/auth-client";
 
@@ -37,7 +37,7 @@ export default function Navbar() {
   const { data: session, isPending } = useSession();
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const { items } = useCart();
+  const { items, wishlist } = useCart();
 
   const user = session?.user;
   const role = (user as { role?: string } | undefined)?.role || "buyer";
@@ -73,6 +73,19 @@ export default function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
+          <Link
+            href="/wishlist"
+            aria-label="Wishlist"
+            className="relative flex h-10 w-10 items-center justify-center rounded-full text-[rgb(68,64,60)] transition hover:bg-[rgb(254,226,226)] hover:text-[rgb(239,68,68)]"
+          >
+            <Heart className="h-5 w-5" />
+            {wishlist.length > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-[rgb(239,68,68)] text-[11px] font-bold text-white">
+                {wishlist.length}
+              </span>
+            )}
+          </Link>
+
           <Link
             href="/cart"
             aria-label="Cart"

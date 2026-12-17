@@ -9,7 +9,7 @@ import {
 } from "react";
 import type { Product } from "@/types";
 
-// Cart lives in the browser (localStorage), not the database.
+// Cart and wishlist live in the browser (localStorage), not the database.
 // Digital products are bought once, so each product appears at
 // most once in the cart — there is no quantity.
 // The server never trusts these prices at checkout; it re-reads
@@ -30,6 +30,9 @@ interface CartContextValue {
   removeFromCart: (productId: string) => void;
   clearCart: () => void;
   isInCart: (productId: string) => boolean;
+  wishlist: CartItem[];
+  toggleWishlist: (product: Product) => boolean;
+  isInWishlist: (productId: string) => boolean;
   subtotal: number;
   discount: number;
   total: number;
@@ -39,14 +42,22 @@ const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const [wishlist, setWishlist] = useState<CartItem[]>([]);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("pixelmart-cart");
-      if (saved) setItems(JSON.parse(saved));
-    } catch {
-      // corrupted storage: start with an empty cart
-    }
+    // Read saved data after first paint (localStorage does not
+    // exist on the server, so it cannot be read during render).
+    const frame = requestAnimationFrame(() => {
+      try {
+        const savedCart = localStorage.getItem("pixelmart-cart");
+        if (savedCart) setItems(JSON.parse(savedCart));
+        const savedWishlist = localStorage.getItem("pixelmart-wishlist");
+        if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
+      } catch {
+        // corrupted storage: start empty
+      }
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   function save(next: CartItem[]) {
@@ -83,6 +94,34 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return items.some((item) => item.productId === productId);
   }
 
+  function toggleWishlist(product: Product) {
+    if (wishlist.some((item) => item.productId === product._id)) {
+      const next = wishlist.filter((item) => item.productId !== product._id);
+      setWishlist(next);
+      localStorage.setItem("pixelmart-wishlist", JSON.stringify(next));
+      return false;
+    }
+    const next = [
+      ...wishlist,
+      {
+        productId: product._id,
+        name: product.name,
+        thumbnail: product.thumbnail,
+        price: product.price,
+        oldPrice: product.oldPrice,
+        sellerName: product.sellerName,
+        fileType: product.fileType,
+      },
+    ];
+    setWishlist(next);
+    localStorage.setItem("pixelmart-wishlist", JSON.stringify(next));
+    return true;
+  }
+
+  function isInWishlist(productId: string) {
+    return wishlist.some((item) => item.productId === productId);
+  }
+
   const subtotal = items.reduce(
     (sum, item) => sum + (item.oldPrice || item.price),
     0,
@@ -98,6 +137,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
         removeFromCart,
         clearCart,
         isInCart,
+        wishlist,
+        toggleWishlist,
+        isInWishlist,
         subtotal,
         discount,
         total,
