@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { ChevronDown, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
+import { useSession, signOut } from "@/lib/auth-client";
 
 const links = [
   { name: "Home", href: "/" },
@@ -31,7 +32,22 @@ export function Logo() {
 
 export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { data: session, isPending } = useSession();
   const [open, setOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const user = session?.user;
+  const role = (user as { role?: string } | undefined)?.role || "buyer";
+  const dashboardHref = `/dashboard/${role}`;
+
+  async function handleLogout() {
+    await signOut();
+    setMenuOpen(false);
+    setOpen(false);
+    router.push("/");
+    router.refresh();
+  }
 
   return (
     <header className="sticky top-0 z-50 border-b border-[rgb(231,224,213)] bg-[rgb(250,247,242)]/85 backdrop-blur-md">
@@ -55,18 +71,79 @@ export default function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
-          <Link
-            href="/login"
-            className="rounded-full px-4 py-2 text-sm font-medium text-[rgb(68,64,60)] transition-colors hover:text-[rgb(67,56,202)]"
-          >
-            Login
-          </Link>
-          <Link
-            href="/register"
-            className="rounded-full bg-[rgb(67,56,202)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[rgb(55,48,163)]"
-          >
-            Register
-          </Link>
+          {isPending ? (
+            <span className="h-10 w-28 animate-pulse rounded-full bg-[rgb(238,242,255)]" />
+          ) : user ? (
+            <div className="relative">
+              <button
+                onClick={() => setMenuOpen(!menuOpen)}
+                className="flex items-center gap-2 rounded-full border border-[rgb(231,224,213)] bg-white py-1.5 pl-1.5 pr-3 transition hover:border-[rgb(67,56,202)]/40"
+              >
+                {user.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={user.image}
+                    alt={user.name}
+                    className="h-8 w-8 rounded-full object-cover"
+                  />
+                ) : (
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[rgb(67,56,202)] text-sm font-bold text-white">
+                    {user.name?.charAt(0).toUpperCase()}
+                  </span>
+                )}
+                <span className="max-w-28 truncate text-sm font-semibold text-[rgb(28,25,23)]">
+                  {user.name}
+                </span>
+                <ChevronDown className="h-4 w-4 text-[rgb(120,113,108)]" />
+              </button>
+
+              {menuOpen && (
+                <div className="absolute right-0 mt-2 w-60 rounded-2xl border border-[rgb(231,224,213)] bg-white p-2 shadow-xl">
+                  <div className="border-b border-[rgb(245,240,232)] px-3 py-2">
+                    <p className="truncate text-sm font-semibold text-[rgb(28,25,23)]">
+                      {user.name}
+                    </p>
+                    <p className="truncate text-xs text-[rgb(120,113,108)]">
+                      {user.email}
+                    </p>
+                    <span className="mt-1.5 inline-block rounded-full bg-[rgb(238,242,255)] px-2.5 py-0.5 text-xs font-semibold capitalize text-[rgb(67,56,202)]">
+                      {role}
+                    </span>
+                  </div>
+                  <Link
+                    href={dashboardHref}
+                    onClick={() => setMenuOpen(false)}
+                    className="mt-1 flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-[rgb(68,64,60)] transition hover:bg-[rgb(250,247,242)] hover:text-[rgb(67,56,202)]"
+                  >
+                    <LayoutDashboard className="h-4 w-4" />
+                    Dashboard
+                  </Link>
+                  <button
+                    onClick={handleLogout}
+                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-[rgb(220,38,38)] transition hover:bg-[rgb(254,242,242)]"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Logout
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="rounded-full px-4 py-2 text-sm font-medium text-[rgb(68,64,60)] transition-colors hover:text-[rgb(67,56,202)]"
+              >
+                Login
+              </Link>
+              <Link
+                href="/register"
+                className="rounded-full bg-[rgb(67,56,202)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[rgb(55,48,163)]"
+              >
+                Register
+              </Link>
+            </>
+          )}
         </div>
 
         <button
@@ -95,22 +172,42 @@ export default function Navbar() {
                 {link.name}
               </Link>
             ))}
-            <div className="mt-3 flex gap-2">
-              <Link
-                href="/login"
-                onClick={() => setOpen(false)}
-                className="flex-1 rounded-full border border-[rgb(231,224,213)] bg-white px-4 py-2.5 text-center text-sm font-semibold text-[rgb(28,25,23)]"
-              >
-                Login
-              </Link>
-              <Link
-                href="/register"
-                onClick={() => setOpen(false)}
-                className="flex-1 rounded-full bg-[rgb(67,56,202)] px-4 py-2.5 text-center text-sm font-semibold text-white"
-              >
-                Register
-              </Link>
-            </div>
+            {user ? (
+              <div className="mt-3 space-y-2">
+                <Link
+                  href={dashboardHref}
+                  onClick={() => setOpen(false)}
+                  className="flex items-center justify-center gap-2 rounded-full bg-[rgb(67,56,202)] px-4 py-2.5 text-sm font-semibold text-white"
+                >
+                  <LayoutDashboard className="h-4 w-4" />
+                  Dashboard
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="flex w-full items-center justify-center gap-2 rounded-full border border-[rgb(231,224,213)] bg-white px-4 py-2.5 text-sm font-semibold text-[rgb(220,38,38)]"
+                >
+                  <LogOut className="h-4 w-4" />
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <div className="mt-3 flex gap-2">
+                <Link
+                  href="/login"
+                  onClick={() => setOpen(false)}
+                  className="flex-1 rounded-full border border-[rgb(231,224,213)] bg-white px-4 py-2.5 text-center text-sm font-semibold text-[rgb(28,25,23)]"
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/register"
+                  onClick={() => setOpen(false)}
+                  className="flex-1 rounded-full bg-[rgb(67,56,202)] px-4 py-2.5 text-center text-sm font-semibold text-white"
+                >
+                  Register
+                </Link>
+              </div>
+            )}
           </nav>
         </div>
       )}
