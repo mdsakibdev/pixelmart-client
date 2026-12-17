@@ -1,4 +1,4 @@
-import type { Category, Product } from "@/types";
+import type { Category, Creator, Product } from "@/types";
 
 // All data calls go through the Express server.
 // NEXT_PUBLIC_SERVER_URL is the server address (localhost:5000 locally).
@@ -59,4 +59,10 @@ export function getProducts(filters: ProductFilters) {
 
 export function getProduct(id: string) {
   return fetchData<Product>(`/api/products/${id}`);
+}
+
+// Featured creators: Express groups products by seller with a
+// MongoDB aggregation, so counts and sales arrive ready-made.
+export function getCreators() {
+  return fetchData<Creator[]>("/api/creators");
 }

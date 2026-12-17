@@ -28,3 +28,12 @@ export interface Category {
   name: string;
   slug: string;
 }
+
+export interface Creator {
+  sellerId: string;
+  sellerName: string;
+  sellerImage?: string;
+  productCount: number;
+  totalSales: number;
+  averageRating: number;
+}
