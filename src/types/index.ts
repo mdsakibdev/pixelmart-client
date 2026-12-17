@@ -1,0 +1,30 @@
+export interface Product {
+  _id: string;
+  name: string;
+  category: string;
+  price: number;
+  oldPrice?: number;
+  rating: number;
+  reviewCount: number;
+  totalSales: number;
+  fileType: string;
+  fileSize: string;
+  software: string;
+  thumbnail: string;
+  previewImages: string[];
+  description: string;
+  tags: string[];
+  status: "pending" | "approved" | "rejected" | "archived";
+  sellerId: string;
+  sellerName: string;
+  sellerImage?: string;
+  rejectionReason?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Category {
+  _id: string;
+  name: string;
+  slug: string;
+}
