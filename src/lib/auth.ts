@@ -1,0 +1,75 @@
+import { betterAuth } from "better-auth";
+import { MongoClient } from "mongodb";
+import { mongodbAdapter } from "@better-auth/mongo-adapter";
+import { jwt } from "better-auth/plugins";
+
+// Use ONE shared MongoDB client for the whole app.
+// (Learned from FixMate: a new client on every load piles up
+// connections until Atlas blocks sign-in.)
+const globalForMongo = globalThis as unknown as {
+  mongoClient?: MongoClient;
+};
+
+const client =
+  globalForMongo.mongoClient ??
+  new MongoClient(process.env.MONGODB_URI as string, {
+    maxPoolSize: 10,
+    maxIdleTimeMS: 60000,
+  });
+globalForMongo.mongoClient = client;
+
+const db = client.db("pixelmart");
+
+export const auth = betterAuth({
+  baseURL: process.env.BETTER_AUTH_URL,
+  secret: process.env.BETTER_AUTH_SECRET,
+  database: mongodbAdapter(db, { client }),
+  emailAndPassword: {
+    enabled: true,
+  },
+  // Google login turns on automatically when the keys are added to .env.local
+  socialProviders:
+    process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+      ? {
+          google: {
+            clientId: process.env.GOOGLE_CLIENT_ID,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+          },
+        }
+      : {},
+  user: {
+    additionalFields: {
+      role: {
+        type: "string",
+        required: false,
+        defaultValue: "buyer",
+        input: false,
+      },
+      isBlocked: {
+        type: "boolean",
+        required: false,
+        defaultValue: false,
+        input: false,
+      },
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          // Everyone who signs up is a buyer.
+          // Seller comes only from an approved application,
+          // and Admin is made by hand in the database — never by signup.
+          return {
+            data: {
+              ...user,
+              role: "buyer",
+              isBlocked: false,
+            },
+          };
+        },
+      },
+    },
+  },
+  plugins: [jwt()],
+});
