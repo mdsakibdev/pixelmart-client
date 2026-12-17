@@ -23,3 +23,36 @@ export function getTrendingProducts() {
 export function getCategories() {
   return fetchData<Category[]>("/api/categories");
 }
+
+export interface ProductsResponse {
+  products: Product[];
+  total: number;
+  page: number;
+  totalPages: number;
+  pageSize: number;
+}
+
+export interface ProductFilters {
+  search?: string;
+  category?: string;
+  minPrice?: string;
+  maxPrice?: string;
+  rating?: string;
+  fileType?: string;
+  sort?: string;
+  page?: number;
+  limit?: number;
+}
+
+// Search, filter, sort and pagination all happen on the backend.
+// This function only turns the filters into a URL query string,
+// for example: /api/products?search=ui&category=UI+Kits&sort=price-low&page=1
+export function getProducts(filters: ProductFilters) {
+  const params = new URLSearchParams();
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value !== undefined && value !== "") {
+      params.set(key, String(value));
+    }
+  });
+  return fetchData<ProductsResponse>(`/api/products?${params.toString()}`);
+}
