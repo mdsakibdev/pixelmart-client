@@ -9,12 +9,13 @@ import {
   LogOut,
   ShoppingBag,
   Star,
+  Store,
   UserRound,
 } from "lucide-react";
 import { signOut, useSession } from "@/lib/auth-client";
 
 // Modern dashboard shell, patterns adapted from Linear/Stripe:
-// floating dark sidebar, animated active pill (motion layoutId),
+// white straight sidebar, animated active pill (motion layoutId),
 // grouped menu labels, user card pinned at the bottom.
 const MENUS: Record<
   string,
@@ -25,6 +26,19 @@ const MENUS: Record<
     { label: "My Purchases", href: "/dashboard/buyer/purchases", icon: ShoppingBag },
     { label: "My Reviews", href: "/dashboard/buyer/reviews", icon: Star },
     { label: "Profile", href: "/dashboard/buyer/profile", icon: UserRound },
+  ],
+  // Seller/admin menus grow one page at a time as each step lands,
+  // so no menu link ever points at a page that does not exist yet.
+  seller: [
+    { label: "Overview", href: "/dashboard/seller", icon: LayoutDashboard },
+  ],
+  admin: [
+    { label: "Overview", href: "/dashboard/admin", icon: LayoutDashboard },
+    {
+      label: "Seller Applications",
+      href: "/dashboard/admin/seller-applications",
+      icon: Store,
+    },
   ],
 };
 
@@ -69,7 +83,7 @@ export default function DashboardLayout({
 
   return (
     <div className="min-h-screen bg-[rgb(250,247,242)] lg:flex">
-      {/* floating dark sidebar */}
+      {/* white sidebar, straight edges (no rounded corners) */}
       <aside className="lg:sticky lg:top-0 lg:h-screen lg:w-72 lg:shrink-0">
         <div className="flex h-full flex-col overflow-hidden border-r border-[rgb(231,229,228)] bg-white text-[rgb(28,25,23)] shadow-sm">
           {/* brand */}

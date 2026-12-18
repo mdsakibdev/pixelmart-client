@@ -206,3 +206,53 @@ export function applyAsSeller(data: {
     data,
   );
 }
+
+
+// --- Step 8B: admin seller approval + seller overview ---
+
+export interface SellerApplicationRow {
+  _id: string;
+  name: string;
+  email: string;
+  image?: string;
+  role: string;
+  storeName?: string;
+  sellerApplication: SellerApplication;
+}
+
+export function getSellerApplications() {
+  return authGet<SellerApplicationRow[]>("/api/admin/seller-applications");
+}
+
+export function approveSeller(userId: string) {
+  return authFetch<{ message: string }>(
+    `/api/admin/seller-applications/${userId}/approve`,
+    {},
+  );
+}
+
+export function rejectSeller(userId: string, reason: string) {
+  return authFetch<{ message: string }>(
+    `/api/admin/seller-applications/${userId}/reject`,
+    { reason },
+  );
+}
+
+export interface SellerOverview {
+  storeName: string;
+  storeDescription: string;
+  products: {
+    total: number;
+    approved: number;
+    pending: number;
+    rejected: number;
+  };
+  totalSales: number;
+  grossEarnings: number;
+  netEarnings: number;
+  recentSales: { productName: string; price: number; createdAt: string }[];
+}
+
+export function getSellerOverview() {
+  return authGet<SellerOverview>("/api/seller/overview");
+}
