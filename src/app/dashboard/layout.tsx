@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { motion } from "motion/react";
 import {
   LayoutDashboard,
   LogOut,
@@ -11,12 +12,14 @@ import {
   UserRound,
 } from "lucide-react";
 import { signOut, useSession } from "@/lib/auth-client";
-import { Logo } from "@/components/layout/navbar";
 
-// Dashboard shell: its own sidebar, no public navbar/footer.
-// Menu changes by role; buyer menus are ready now, seller/admin
-// menus arrive with their dashboards.
-const MENUS: Record<string, { label: string; href: string; icon: typeof LayoutDashboard }[]> = {
+// Modern dashboard shell, patterns adapted from Linear/Stripe:
+// floating dark sidebar, animated active pill (motion layoutId),
+// grouped menu labels, user card pinned at the bottom.
+const MENUS: Record<
+  string,
+  { label: string; href: string; icon: typeof LayoutDashboard }[]
+> = {
   buyer: [
     { label: "Overview", href: "/dashboard/buyer", icon: LayoutDashboard },
     { label: "My Purchases", href: "/dashboard/buyer/purchases", icon: ShoppingBag },
@@ -34,7 +37,6 @@ export default function DashboardLayout({
   const router = useRouter();
   const pathname = usePathname();
 
-  // Guests and wrong roles never see the dashboard.
   useEffect(() => {
     if (isPending) return;
     if (!session?.user) {
@@ -67,79 +69,111 @@ export default function DashboardLayout({
 
   return (
     <div className="min-h-screen bg-[rgb(250,247,242)] lg:flex">
-      {/* sidebar */}
-      <aside className="border-b border-[rgb(231,229,228)] bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-72 lg:shrink-0 lg:flex-col lg:border-b-0 lg:border-r">
-        <div className="flex items-center justify-between px-5 py-4 lg:px-6 lg:py-6">
-          <Logo />
-          <span className="rounded-full bg-[rgb(238,242,255)] px-3 py-1 text-xs font-semibold capitalize text-[rgb(67,56,202)]">
-            {role}
-          </span>
-        </div>
-
-        <nav className="flex gap-1 overflow-x-auto px-4 pb-4 lg:flex-1 lg:flex-col lg:overflow-visible lg:px-4">
-          {menu.map((item) => {
-            const active =
-              item.href === `/dashboard/${role}`
-                ? pathname === item.href
-                : pathname.startsWith(item.href);
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition ${
-                  active
-                    ? "bg-[rgb(67,56,202)] text-white"
-                    : "text-[rgb(68,64,60)] hover:bg-[rgb(238,242,255)] hover:text-[rgb(67,56,202)]"
-                }`}
-              >
-                <Icon className="h-5 w-5" />
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="hidden border-t border-[rgb(231,229,228)] p-4 lg:block">
-          <div className="flex items-center gap-3 px-2">
-            {user.image ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={user.image}
-                alt={user.name}
-                className="h-10 w-10 rounded-full object-cover"
-              />
-            ) : (
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[rgb(67,56,202)] font-semibold text-white">
-                {user.name?.charAt(0) || "U"}
-              </span>
-            )}
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-[rgb(28,25,23)]">
-                {user.name}
-              </p>
-              <p className="truncate text-xs text-[rgb(120,113,108)]">
-                {user.email}
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={handleLogout}
-            className="mt-4 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-[rgb(220,38,38)] transition hover:bg-[rgb(254,242,242)]"
-          >
-            <LogOut className="h-5 w-5" />
-            Logout
-          </button>
+      {/* floating dark sidebar */}
+      <aside className="lg:sticky lg:top-0 lg:h-screen lg:w-72 lg:shrink-0">
+        <div className="flex h-full flex-col overflow-hidden border-r border-[rgb(231,229,228)] bg-white text-[rgb(28,25,23)] shadow-sm">
+          {/* brand */}
           <Link
             href="/"
-            className="mt-1 block rounded-xl px-4 py-2 text-sm text-[rgb(87,83,78)] transition hover:text-[rgb(67,56,202)]"
+            title="Go to home page"
+            className="flex items-center gap-3 px-5 pb-2 pt-10 transition hover:opacity-85"
           >
-            ← Back to website
+            <span className="grid h-10 w-10 shrink-0 grid-cols-2 gap-[3px] rounded-xl bg-[rgb(238,242,255)] p-[7px]">
+              <span className="rounded-[3px] bg-[rgb(129,140,248)]" />
+              <span className="rounded-[3px] bg-[rgb(245,158,11)]" />
+              <span className="rounded-[3px] bg-[rgb(245,158,11)]" />
+              <span className="rounded-[3px] bg-[rgb(129,140,248)]" />
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-lg font-bold leading-tight">
+                PixelMart
+              </span>
+              <span className="block text-xs capitalize text-[rgb(120,113,108)]">
+                {role} dashboard
+              </span>
+            </span>
           </Link>
+
+          {/* menu */}
+          <p className="px-6 pb-2 pt-6 text-[11px] font-semibold uppercase tracking-[0.14em] text-[rgb(168,162,158)]">
+            Menu
+          </p>
+          <nav className="flex gap-1 overflow-x-auto px-3 pb-4 lg:flex-1 lg:flex-col lg:overflow-visible">
+            {menu.map((item) => {
+              const active =
+                item.href === `/dashboard/${role}`
+                  ? pathname === item.href
+                  : pathname.startsWith(item.href);
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`relative flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
+                    active ? "text-white" : "text-[rgb(87,83,78)] hover:bg-[rgb(250,247,242)] hover:text-[rgb(28,25,23)]"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="dashboard-active-pill"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                      className="absolute inset-0 rounded-xl bg-[rgb(67,56,202)]"
+                    />
+                  )}
+                  <Icon
+                    className={`relative h-5 w-5 ${active ? "text-[rgb(253,224,71)]" : ""}`}
+                  />
+                  <span className="relative">{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* user card */}
+          <div className="hidden p-3 lg:block">
+            <div className="rounded-2xl bg-[rgb(250,247,242)] p-4">
+              <div className="flex items-center gap-3">
+                {user.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={user.image}
+                    alt={user.name}
+                    className="h-11 w-11 rounded-full object-cover ring-2 ring-[rgb(238,242,255)]"
+                  />
+                ) : (
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[rgb(67,56,202)] font-semibold">
+                    {user.name?.charAt(0) || "U"}
+                  </span>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold">{user.name}</p>
+                  <p className="truncate text-xs text-[rgb(120,113,108)]">{user.email}</p>
+                </div>
+                <span className="rounded-full bg-[rgb(245,158,11)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[rgb(28,25,23)]">
+                  {role}
+                </span>
+              </div>
+              <div className="mt-4 flex gap-2">
+                <Link
+                  href="/"
+                  className="flex-1 rounded-xl border border-[rgb(231,229,228)] bg-white px-3 py-2.5 text-center text-xs font-medium text-[rgb(68,64,60)] transition hover:border-[rgb(67,56,202)] hover:text-[rgb(67,56,202)]"
+                >
+                  View Website
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[rgb(254,226,226)] bg-white px-3 py-2.5 text-xs font-medium text-[rgb(220,38,38)] transition hover:bg-[rgb(220,38,38)] hover:text-white"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Logout
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </aside>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:px-10">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
         {children}
       </main>
     </div>
