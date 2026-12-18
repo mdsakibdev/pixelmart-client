@@ -4,12 +4,17 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 import type { Product } from "@/types";
+import { useSession } from "@/lib/auth-client";
 
 // Cart and wishlist live in the browser (localStorage), not the database.
+// IMPORTANT: storage keys include the logged-in user's id, so one
+// account's cart/wishlist never leaks into another account on the
+// same browser. Guests share a "guest" key.
 // Digital products are bought once, so each product appears at
 // most once in the cart — there is no quantity.
 // The server never trusts these prices at checkout; it re-reads
@@ -40,45 +45,57 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
+function readList(key: string): CartItem[] {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? JSON.parse(saved) : [];
+  } catch {
+    return [];
+  }
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
+  const { data: session, isPending } = useSession();
+  const userId = session?.user?.id || "guest";
+  const cartKey = `pixelmart-cart-${userId}`;
+  const wishlistKey = `pixelmart-wishlist-${userId}`;
+
   const [items, setItems] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<CartItem[]>([]);
+  const loadedKeyRef = useRef<string>("");
 
   useEffect(() => {
-    // Read saved data after first paint (localStorage does not
-    // exist on the server, so it cannot be read during render).
+    // Wait until we know who is logged in, then load THAT user's lists.
+    // Runs again whenever the account changes (login/logout/switch).
+    if (isPending) return;
     const frame = requestAnimationFrame(() => {
-      try {
-        const savedCart = localStorage.getItem("pixelmart-cart");
-        if (savedCart) setItems(JSON.parse(savedCart));
-        const savedWishlist = localStorage.getItem("pixelmart-wishlist");
-        if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
-      } catch {
-        // corrupted storage: start empty
-      }
+      setItems(readList(cartKey));
+      setWishlist(readList(wishlistKey));
+      loadedKeyRef.current = cartKey;
     });
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [isPending, cartKey, wishlistKey]);
 
   function save(next: CartItem[]) {
     setItems(next);
-    localStorage.setItem("pixelmart-cart", JSON.stringify(next));
+    localStorage.setItem(cartKey, JSON.stringify(next));
+  }
+
+  function toItem(product: Product): CartItem {
+    return {
+      productId: product._id,
+      name: product.name,
+      thumbnail: product.thumbnail,
+      price: product.price,
+      oldPrice: product.oldPrice,
+      sellerName: product.sellerName,
+      fileType: product.fileType,
+    };
   }
 
   function addToCart(product: Product) {
     if (items.some((item) => item.productId === product._id)) return false;
-    save([
-      ...items,
-      {
-        productId: product._id,
-        name: product.name,
-        thumbnail: product.thumbnail,
-        price: product.price,
-        oldPrice: product.oldPrice,
-        sellerName: product.sellerName,
-        fileType: product.fileType,
-      },
-    ]);
+    save([...items, toItem(product)]);
     return true;
   }
 
@@ -98,23 +115,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (wishlist.some((item) => item.productId === product._id)) {
       const next = wishlist.filter((item) => item.productId !== product._id);
       setWishlist(next);
-      localStorage.setItem("pixelmart-wishlist", JSON.stringify(next));
+      localStorage.setItem(wishlistKey, JSON.stringify(next));
       return false;
     }
-    const next = [
-      ...wishlist,
-      {
-        productId: product._id,
-        name: product.name,
-        thumbnail: product.thumbnail,
-        price: product.price,
-        oldPrice: product.oldPrice,
-        sellerName: product.sellerName,
-        fileType: product.fileType,
-      },
-    ];
+    const next = [...wishlist, toItem(product)];
     setWishlist(next);
-    localStorage.setItem("pixelmart-wishlist", JSON.stringify(next));
+    localStorage.setItem(wishlistKey, JSON.stringify(next));
     return true;
   }
 
