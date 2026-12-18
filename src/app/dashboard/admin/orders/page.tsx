@@ -1,0 +1,135 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { motion } from "motion/react";
+import { Search, ShoppingBag } from "lucide-react";
+import { getAdminOrders, type Order } from "@/lib/api";
+
+const STATUS_STYLE: Record<string, string> = {
+  paid: "bg-[rgb(220,252,231)] text-[rgb(22,101,52)]",
+  pending: "bg-[rgb(254,243,199)] text-[rgb(146,64,14)]",
+  failed: "bg-[rgb(254,242,242)] text-[rgb(185,28,28)]",
+  cancelled: "bg-[rgb(245,245,244)] text-[rgb(87,83,78)]",
+};
+
+// Order Management: view, search and filter only. An order
+// becomes paid solely through verified Stripe payment — there
+// is deliberately no "mark as paid" button anywhere.
+export default function AdminOrdersPage() {
+  const [orders, setOrders] = useState<Order[] | null>(null);
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let ignore = false;
+    const timer = setTimeout(() => {
+      getAdminOrders(search, status)
+        .then((data) => {
+          if (!ignore) setOrders(data);
+        })
+        .catch(() => {
+          if (!ignore) setError("Could not load orders. Is the server running?");
+        });
+    }, 300);
+    return () => {
+      ignore = true;
+      clearTimeout(timer);
+    };
+  }, [search, status]);
+
+  return (
+    <div>
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+        <h1 className="flex items-center gap-2.5 text-3xl font-bold tracking-tight text-[rgb(28,25,23)]">
+          <ShoppingBag className="h-8 w-8 text-[rgb(67,56,202)]" />
+          Orders
+        </h1>
+        <p className="mt-1 text-[rgb(87,83,78)]">
+          Every marketplace order. Paid status comes only from verified
+          Stripe payment.
+        </p>
+      </motion.div>
+
+      <div className="mt-6 flex flex-wrap gap-3">
+        <label className="relative min-w-56 flex-1">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[rgb(168,162,158)]" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search buyer name, email or order id..."
+            className="w-full rounded-full border border-[rgb(231,229,228)] bg-white py-3 pl-11 pr-4 text-sm outline-none transition focus:border-[rgb(67,56,202)] focus:ring-4 focus:ring-[rgb(238,242,255)]"
+          />
+        </label>
+        <div className="flex gap-1 rounded-full border border-[rgb(231,229,228)] bg-white p-1">
+          {["", "paid", "pending", "failed", "cancelled"].map((option) => (
+            <button
+              key={option || "all"}
+              onClick={() => setStatus(option)}
+              className={`rounded-full px-4 py-2 text-sm font-medium capitalize transition ${
+                status === option
+                  ? "bg-[rgb(67,56,202)] text-white"
+                  : "text-[rgb(87,83,78)] hover:text-[rgb(28,25,23)]"
+              }`}
+            >
+              {option || "All"}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {error && (
+        <p className="mt-6 rounded-2xl bg-[rgb(254,242,242)] px-5 py-4 text-[rgb(185,28,28)]">{error}</p>
+      )}
+      {!orders && !error && <p className="mt-8 text-[rgb(87,83,78)]">Loading orders...</p>}
+      {orders && orders.length === 0 && (
+        <p className="mt-8 rounded-3xl border border-dashed border-[rgb(214,211,209)] bg-white px-6 py-12 text-center text-[rgb(87,83,78)]">
+          No orders match this search.
+        </p>
+      )}
+
+      <div className="mt-6 space-y-3">
+        {orders?.map((order, index) => (
+          <motion.div
+            key={order._id}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: Math.min(index * 0.04, 0.3) }}
+            className="rounded-3xl border border-[rgb(231,229,228)] bg-white p-5 shadow-sm"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span className="font-semibold text-[rgb(28,25,23)]">
+                Order #{order._id.slice(-8).toUpperCase()}
+              </span>
+              <span className="text-[rgb(120,113,108)]">
+                {new Date(order.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+              </span>
+              <span className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide ${STATUS_STYLE[order.status] || STATUS_STYLE.cancelled}`}>
+                {order.status}
+              </span>
+            </div>
+            <p className="mt-1 text-sm text-[rgb(87,83,78)]">
+              {order.buyerName} · {order.buyerEmail}
+            </p>
+            <ul className="mt-3 divide-y divide-[rgb(245,245,244)]">
+              {order.items.map((item) => (
+                <li key={item.productId} className="flex items-center justify-between gap-4 py-2.5 text-sm">
+                  <span className="min-w-0 truncate font-medium text-[rgb(28,25,23)]">{item.name}</span>
+                  <span className="font-semibold tabular-nums text-[rgb(28,25,23)]">${item.price.toFixed(2)}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-3 flex items-center justify-between border-t border-dashed border-[rgb(231,229,228)] pt-3 text-sm">
+              <span className="text-[rgb(87,83,78)]">
+                Subtotal ${order.subtotal.toFixed(2)} · Discount ${order.discount.toFixed(2)}
+              </span>
+              <span className="font-bold tabular-nums text-[rgb(28,25,23)]">
+                Total ${order.total.toFixed(2)}
+              </span>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}

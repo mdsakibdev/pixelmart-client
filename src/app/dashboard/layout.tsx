@@ -5,15 +5,19 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { motion } from "motion/react";
 import {
+  CreditCard,
   LayoutDashboard,
   LogOut,
   Package,
   PackagePlus,
+  ReceiptText,
   ShieldCheck,
   ShoppingBag,
   Star,
   Store,
   UserRound,
+  Users,
+  Wallet,
 } from "lucide-react";
 import { signOut, useSession } from "@/lib/auth-client";
 
@@ -40,6 +44,10 @@ const MENUS: Record<
       icon: PackagePlus,
     },
     { label: "My Products", href: "/dashboard/seller/products", icon: Package },
+    { label: "Sales", href: "/dashboard/seller/sales", icon: ReceiptText },
+    { label: "Earnings", href: "/dashboard/seller/earnings", icon: Wallet },
+    { label: "Reviews", href: "/dashboard/seller/reviews", icon: Star },
+    { label: "Store Profile", href: "/dashboard/seller/profile", icon: Store },
   ],
   admin: [
     { label: "Overview", href: "/dashboard/admin", icon: LayoutDashboard },
@@ -53,6 +61,9 @@ const MENUS: Record<
       href: "/dashboard/admin/products",
       icon: ShieldCheck,
     },
+    { label: "User Management", href: "/dashboard/admin/users", icon: Users },
+    { label: "Orders", href: "/dashboard/admin/orders", icon: ShoppingBag },
+    { label: "Payments", href: "/dashboard/admin/payments", icon: CreditCard },
   ],
 };
 

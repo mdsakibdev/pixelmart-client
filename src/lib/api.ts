@@ -128,6 +128,8 @@ export interface OrderItem {
 
 export interface Order {
   _id: string;
+  buyerName?: string;
+  buyerEmail?: string;
   items: OrderItem[];
   subtotal: number;
   discount: number;
@@ -346,4 +348,144 @@ export async function updateMyProduct(
     throw new Error(result.message || "Update failed");
   }
   return result as { message: string };
+}
+
+
+// --- Step 9: seller sales/earnings/profile + admin management ---
+
+export interface SellerSale {
+  orderId: string;
+  productId: string;
+  productName: string;
+  thumbnail: string;
+  price: number;
+  buyerName: string;
+  buyerEmail: string;
+  createdAt: string;
+}
+
+export function getSellerSales() {
+  return authGet<SellerSale[]>("/api/seller/sales");
+}
+
+export interface SellerEarnings {
+  totalSales: number;
+  grossEarnings: number;
+  commission: number;
+  netEarnings: number;
+  monthly: { year: number; month: number; sales: number; gross: number; net: number }[];
+  bestSellers: { productId: string; productName: string; sales: number; gross: number; net: number }[];
+}
+
+export function getSellerEarnings() {
+  return authGet<SellerEarnings>("/api/seller/earnings");
+}
+
+export interface SellerProfile {
+  _id: string;
+  name: string;
+  email: string;
+  image?: string;
+  role: string;
+  storeName?: string;
+  storeDescription?: string;
+  createdAt: string;
+}
+
+export function getSellerProfile() {
+  return authGet<SellerProfile>("/api/seller/profile");
+}
+
+export async function updateSellerProfile(data: {
+  storeName: string;
+  storeDescription: string;
+}) {
+  const tokenRes = await fetch("/api/auth/token");
+  const { token } = await tokenRes.json();
+  const res = await fetch(`${SERVER_URL}/api/seller/profile`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(data),
+  });
+  const result = await res.json();
+  if (!res.ok) {
+    throw new Error(result.message || "Update failed");
+  }
+  return result as { message: string };
+}
+
+export interface AdminOverview {
+  users: { total: number; buyer: number; seller: number; admin: number };
+  products: { total: number; approved: number; pending: number; rejected: number; archived: number };
+  orders: { total: number; paid: number };
+  revenue: number;
+  platformCommission: number;
+  pendingApplications: number;
+  monthlyRevenue: { year: number; month: number; orders: number; revenue: number }[];
+}
+
+export function getAdminOverview() {
+  return authGet<AdminOverview>("/api/admin/overview");
+}
+
+export interface AdminUser {
+  _id: string;
+  name: string;
+  email: string;
+  image?: string;
+  role: string;
+  isBlocked?: boolean;
+  storeName?: string;
+  createdAt: string;
+}
+
+export function getAdminUsers(search = "", role = "") {
+  const params = new URLSearchParams();
+  if (search) params.set("search", search);
+  if (role) params.set("role", role);
+  const query = params.toString();
+  return authGet<AdminUser[]>(`/api/admin/users${query ? `?${query}` : ""}`);
+}
+
+export function updateUserRole(userId: string, role: string) {
+  return authFetch<{ message: string }>(`/api/admin/users/${userId}/role`, {
+    role,
+  });
+}
+
+export function setUserBlocked(userId: string, blocked: boolean) {
+  return authFetch<{ message: string }>(`/api/admin/users/${userId}/block`, {
+    blocked,
+  });
+}
+
+export function getAdminOrders(search = "", status = "") {
+  const params = new URLSearchParams();
+  if (search) params.set("search", search);
+  if (status) params.set("status", status);
+  const query = params.toString();
+  return authGet<Order[]>(`/api/admin/orders${query ? `?${query}` : ""}`);
+}
+
+export interface AdminPayment {
+  _id: string;
+  orderId: string;
+  buyerEmail: string;
+  amount: number;
+  currency: string;
+  status: string;
+  gateway: string;
+  transactionId?: string;
+  createdAt: string;
+}
+
+export function getAdminPayments(search = "", status = "") {
+  const params = new URLSearchParams();
+  if (search) params.set("search", search);
+  if (status) params.set("status", status);
+  const query = params.toString();
+  return authGet<AdminPayment[]>(`/api/admin/payments${query ? `?${query}` : ""}`);
 }
