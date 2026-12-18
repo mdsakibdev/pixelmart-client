@@ -13,6 +13,7 @@ export interface Product {
   thumbnail: string;
   previewImages: string[];
   description: string;
+  shortDescription?: string;
   tags: string[];
   status: "pending" | "approved" | "rejected" | "archived";
   sellerId: string;

@@ -256,3 +256,66 @@ export interface SellerOverview {
 export function getSellerOverview() {
   return authGet<SellerOverview>("/api/seller/overview");
 }
+
+// --- Step 8C: seller add product + admin product management ---
+
+export interface NewProduct {
+  name: string;
+  category: string;
+  shortDescription: string;
+  description: string;
+  thumbnail: string;
+  previewImages: string[];
+  fileKey: string;
+  regularPrice: number;
+  discountPrice?: number;
+  tags: string[];
+  fileType: string;
+  fileSize: number;
+  software: string;
+}
+
+export function addProduct(data: NewProduct) {
+  return authFetch<{ message: string; productId: string }>(
+    "/api/seller/products",
+    data,
+  );
+}
+
+export function getMyProducts() {
+  return authGet<Product[]>("/api/seller/products");
+}
+
+// DELETE needs the same JWT header as the other protected calls.
+export async function deleteMyProduct(productId: string) {
+  const tokenRes = await fetch("/api/auth/token");
+  const { token } = await tokenRes.json();
+  const res = await fetch(`${SERVER_URL}/api/seller/products/${productId}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.message || "Delete failed");
+  }
+  return data as { message: string };
+}
+
+export function getAdminProducts(status = "") {
+  const query = status ? `?status=${status}` : "";
+  return authGet<Product[]>(`/api/admin/products${query}`);
+}
+
+export function approveProduct(productId: string) {
+  return authFetch<{ message: string }>(
+    `/api/admin/products/${productId}/approve`,
+    {},
+  );
+}
+
+export function rejectProduct(productId: string, reason: string) {
+  return authFetch<{ message: string }>(
+    `/api/admin/products/${productId}/reject`,
+    { reason },
+  );
+}

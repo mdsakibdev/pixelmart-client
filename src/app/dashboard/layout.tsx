@@ -7,6 +7,9 @@ import { motion } from "motion/react";
 import {
   LayoutDashboard,
   LogOut,
+  Package,
+  PackagePlus,
+  ShieldCheck,
   ShoppingBag,
   Star,
   Store,
@@ -31,6 +34,12 @@ const MENUS: Record<
   // so no menu link ever points at a page that does not exist yet.
   seller: [
     { label: "Overview", href: "/dashboard/seller", icon: LayoutDashboard },
+    {
+      label: "Add Product",
+      href: "/dashboard/seller/products/add",
+      icon: PackagePlus,
+    },
+    { label: "My Products", href: "/dashboard/seller/products", icon: Package },
   ],
   admin: [
     { label: "Overview", href: "/dashboard/admin", icon: LayoutDashboard },
@@ -38,6 +47,11 @@ const MENUS: Record<
       label: "Seller Applications",
       href: "/dashboard/admin/seller-applications",
       icon: Store,
+    },
+    {
+      label: "Product Management",
+      href: "/dashboard/admin/products",
+      icon: ShieldCheck,
     },
   ],
 };
@@ -114,10 +128,17 @@ export default function DashboardLayout({
           </p>
           <nav className="flex gap-1 overflow-x-auto px-3 pb-4 lg:flex-1 lg:flex-col lg:overflow-visible">
             {menu.map((item) => {
+              // Longest matching href wins, so /products/add lights
+              // Add Product only, not My Products as well.
               const active =
-                item.href === `/dashboard/${role}`
-                  ? pathname === item.href
-                  : pathname.startsWith(item.href);
+                pathname === item.href ||
+                (pathname.startsWith(`${item.href}/`) &&
+                  !menu.some(
+                    (other) =>
+                      other.href !== item.href &&
+                      other.href.length > item.href.length &&
+                      pathname.startsWith(other.href),
+                  ));
               const Icon = item.icon;
               return (
                 <Link
