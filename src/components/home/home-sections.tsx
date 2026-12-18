@@ -191,7 +191,7 @@ export default function HomeSections({ creators }: { creators: Creator[] }) {
               and earn 90% of every sale.
             </p>
             <Link
-              href="/become-a-seller"
+              href="/become-seller"
               className="mt-7 inline-flex items-center gap-2 rounded-full bg-[rgb(245,158,11)] px-7 py-3.5 font-semibold text-[rgb(28,25,23)] transition hover:bg-[rgb(251,191,36)]"
             >
               Become a Seller <ArrowRight className="h-5 w-5" />

@@ -173,3 +173,36 @@ export async function downloadProduct(orderId: string, productId: string) {
   link.click();
   URL.revokeObjectURL(url);
 }
+
+
+export interface SellerApplication {
+  storeName: string;
+  storeDescription: string;
+  portfolioUrl: string;
+  experience: string;
+  status: "pending" | "approved" | "rejected";
+  appliedAt: string;
+  rejectionReason?: string;
+}
+
+export interface SellerStatus {
+  role: string;
+  application: SellerApplication | null;
+  storeName: string | null;
+}
+
+export function getSellerStatus() {
+  return authGet<SellerStatus>("/api/sellers/status");
+}
+
+export function applyAsSeller(data: {
+  storeName: string;
+  storeDescription: string;
+  portfolioUrl: string;
+  experience: string;
+}) {
+  return authFetch<{ message: string; application: SellerApplication }>(
+    "/api/sellers/apply",
+    data,
+  );
+}

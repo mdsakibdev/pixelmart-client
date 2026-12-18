@@ -10,7 +10,7 @@ import { useSession, signOut } from "@/lib/auth-client";
 const links = [
   { name: "Home", href: "/" },
   { name: "Explore Products", href: "/explore" },
-  { name: "Become a Seller", href: "/become-a-seller" },
+  { name: "Become a Seller", href: "/become-seller" },
   { name: "About", href: "/about" },
   { name: "Contact", href: "/contact" },
 ];
