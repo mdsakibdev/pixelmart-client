@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { Package, PackagePlus, Star, Trash2 } from "lucide-react";
+import { Package, PackagePlus, PencilLine, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { deleteMyProduct, getMyProducts } from "@/lib/api";
 import type { Product } from "@/types";
@@ -138,6 +138,14 @@ export default function MyProductsPage() {
                   </button>
                 </div>
               ) : (
+                <div className="flex gap-2">
+                <Link
+                  href={`/dashboard/seller/products/${product._id}/edit`}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[rgb(199,210,254)] px-4 py-2 text-sm font-medium text-[rgb(67,56,202)] transition hover:bg-[rgb(67,56,202)] hover:text-white"
+                >
+                  <PencilLine className="h-4 w-4" />
+                  Edit
+                </Link>
                 <button
                   onClick={() => setConfirmingId(product._id)}
                   className="inline-flex items-center gap-1.5 rounded-full border border-[rgb(254,226,226)] px-4 py-2 text-sm font-medium text-[rgb(220,38,38)] transition hover:bg-[rgb(220,38,38)] hover:text-white"
@@ -145,6 +153,7 @@ export default function MyProductsPage() {
                   <Trash2 className="h-4 w-4" />
                   Delete
                 </button>
+                </div>
               )}
             </div>
           </motion.div>

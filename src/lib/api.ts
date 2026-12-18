@@ -319,3 +319,31 @@ export function rejectProduct(productId: string, reason: string) {
     { reason },
   );
 }
+
+
+export function getMyProduct(productId: string) {
+  return authGet<Product & { fileKey: string; shortDescription?: string }>(
+    `/api/seller/products/${productId}`,
+  );
+}
+
+export async function updateMyProduct(
+  productId: string,
+  data: Record<string, unknown>,
+) {
+  const tokenRes = await fetch("/api/auth/token");
+  const { token } = await tokenRes.json();
+  const res = await fetch(`${SERVER_URL}/api/seller/products/${productId}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(data),
+  });
+  const result = await res.json();
+  if (!res.ok) {
+    throw new Error(result.message || "Update failed");
+  }
+  return result as { message: string };
+}
