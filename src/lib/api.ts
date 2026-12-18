@@ -101,3 +101,75 @@ export function verifyPayment(sessionId: string) {
     { sessionId },
   );
 }
+
+
+// Protected GET calls (dashboard data). Same JWT flow as authFetch.
+async function authGet<T>(path: string): Promise<T> {
+  const tokenRes = await fetch("/api/auth/token");
+  const { token } = await tokenRes.json();
+  const res = await fetch(`${SERVER_URL}${path}`, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.message || "Request failed");
+  }
+  return data;
+}
+
+export interface OrderItem {
+  productId: string;
+  name: string;
+  thumbnail: string;
+  price: number;
+  sellerId: string;
+}
+
+export interface Order {
+  _id: string;
+  items: OrderItem[];
+  subtotal: number;
+  discount: number;
+  total: number;
+  status: string;
+  createdAt: string;
+}
+
+export interface BuyerOverview {
+  totalOrders: number;
+  totalSpent: number;
+  totalProducts: number;
+  recentOrders: Order[];
+}
+
+export function getBuyerOverview() {
+  return authGet<BuyerOverview>("/api/buyer/overview");
+}
+
+export function getBuyerPurchases() {
+  return authGet<Order[]>("/api/buyer/purchases");
+}
+
+// Download needs the JWT header, so it cannot be a plain link.
+// We fetch the file as a blob and save it through a temporary link.
+export async function downloadProduct(orderId: string, productId: string) {
+  const tokenRes = await fetch("/api/auth/token");
+  const { token } = await tokenRes.json();
+  const res = await fetch(
+    `${SERVER_URL}/api/buyer/download/${orderId}/${productId}`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  if (!res.ok) {
+    throw new Error("Download failed");
+  }
+  const blob = await res.blob();
+  const disposition = res.headers.get("Content-Disposition") || "";
+  const match = disposition.match(/filename="([^"]+)"/);
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = match ? match[1] : "pixelmart-download.txt";
+  link.click();
+  URL.revokeObjectURL(url);
+}
