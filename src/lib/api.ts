@@ -489,3 +489,105 @@ export function getAdminPayments(search = "", status = "") {
   const query = params.toString();
   return authGet<AdminPayment[]>(`/api/admin/payments${query ? `?${query}` : ""}`);
 }
+
+// --- Step 10: verified-purchaser reviews ---
+
+export interface Review {
+  _id: string;
+  productId: string;
+  productName: string;
+  productThumbnail: string;
+  sellerId: string;
+  buyerId: string;
+  buyerName: string;
+  buyerImage: string;
+  rating: number;
+  comment: string;
+  status: string;
+  moderationReason?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ReviewEligibility {
+  canReview: boolean;
+  reason: string;
+  ownReview: Review | null;
+}
+
+// Public: guests can read reviews.
+export function getProductReviews(productId: string) {
+  return fetchData<Review[]>(`/api/reviews/product/${productId}`);
+}
+
+export function getLatestReviews() {
+  return fetchData<Review[]>("/api/reviews/latest");
+}
+
+export function getReviewEligibility(productId: string) {
+  return authGet<ReviewEligibility>(`/api/reviews/eligibility/${productId}`);
+}
+
+export function submitReview(data: {
+  productId: string;
+  rating: number;
+  comment: string;
+}) {
+  return authFetch<Review>("/api/reviews", data);
+}
+
+// PUT/DELETE with the same JWT flow as the other protected calls.
+async function authMethod<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+): Promise<T> {
+  const tokenRes = await fetch("/api/auth/token");
+  const { token } = await tokenRes.json();
+  const res = await fetch(`${SERVER_URL}${path}`, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.message || "Request failed");
+  }
+  return data;
+}
+
+export function updateReview(
+  reviewId: string,
+  data: { rating: number; comment: string },
+) {
+  return authMethod<{ message: string }>("PUT", `/api/reviews/${reviewId}`, data);
+}
+
+export function deleteReview(reviewId: string) {
+  return authMethod<{ message: string }>("DELETE", `/api/reviews/${reviewId}`);
+}
+
+export function getMyReviews() {
+  return authGet<Review[]>("/api/reviews/mine");
+}
+
+export function getSellerReviews() {
+  return authGet<Review[]>("/api/reviews/seller");
+}
+
+export function getAdminReviews(search = "", status = "") {
+  const params = new URLSearchParams();
+  if (search) params.set("search", search);
+  if (status) params.set("status", status);
+  return authGet<Review[]>(`/api/admin/reviews?${params.toString()}`);
+}
+
+export function removeReview(reviewId: string, reason: string) {
+  return authFetch<{ message: string }>(
+    `/api/admin/reviews/${reviewId}/remove`,
+    { reason },
+  );
+}

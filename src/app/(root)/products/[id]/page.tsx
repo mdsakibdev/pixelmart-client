@@ -7,6 +7,7 @@ import {
   ProductGallery,
 } from "@/components/products/product-actions";
 import { getProduct, getProducts } from "@/lib/api";
+import ProductReviews from "@/components/products/product-reviews";
 
 // Server Component: the product id comes from the URL, the page
 // asks Express for that one product, then renders ready HTML.
@@ -107,10 +108,16 @@ export default async function ProductDetailsPage({
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
             <span className="flex items-center gap-1.5">
               <Star className="h-4 w-4 fill-[rgb(245,158,11)] text-[rgb(245,158,11)]" />
-              <span className="font-semibold">{product.rating.toFixed(1)}</span>
-              <span className="text-[rgb(120,113,108)]">
-                ({product.reviewCount} reviews)
-              </span>
+              {product.reviewCount > 0 ? (
+                <>
+                  <span className="font-semibold">{product.rating.toFixed(1)}</span>
+                  <span className="text-[rgb(120,113,108)]">
+                    ({product.reviewCount} reviews)
+                  </span>
+                </>
+              ) : (
+                <span className="text-[rgb(120,113,108)]">No ratings yet</span>
+              )}
             </span>
             <span className="text-[rgb(120,113,108)]">
               {product.totalSales} sales
@@ -134,6 +141,8 @@ export default async function ProductDetailsPage({
           </div>
         </div>
       </div>
+
+      <ProductReviews productId={product._id} />
 
       {related.length > 0 && (
         <section className="mt-16">

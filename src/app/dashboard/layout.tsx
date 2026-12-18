@@ -64,6 +64,7 @@ const MENUS: Record<
     { label: "User Management", href: "/dashboard/admin/users", icon: Users },
     { label: "Orders", href: "/dashboard/admin/orders", icon: ShoppingBag },
     { label: "Payments", href: "/dashboard/admin/payments", icon: CreditCard },
+    { label: "Review Management", href: "/dashboard/admin/reviews", icon: Star },
   ],
 };
 

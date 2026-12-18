@@ -15,12 +15,19 @@ import {
   Store,
 } from "lucide-react";
 import type { Creator } from "@/types";
+import type { Review } from "@/lib/api";
 
 // The lower half of the home page: Featured Creators (real data from
 // the /api/creators aggregation), Why Choose PixelMart, How It Works
 // and a Become a Seller banner. Client Component only for the
 // scroll-in Motion animation; the data still comes from the server.
-export default function HomeSections({ creators }: { creators: Creator[] }) {
+export default function HomeSections({
+  creators,
+  reviews = [],
+}: {
+  creators: Creator[];
+  reviews?: Review[];
+}) {
   return (
     <>
       {/* Featured Creators */}
@@ -99,6 +106,82 @@ export default function HomeSections({ creators }: { creators: Creator[] }) {
           ))}
         </div>
       </section>
+
+
+      {/* Customer Reviews — real verified-purchaser reviews only.
+          The section appears once at least 4 genuine reviews exist. */}
+      {reviews.length >= 4 && (
+        <section className="bg-white py-16">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="text-center">
+              <p className="text-sm font-bold uppercase tracking-wide text-[rgb(245,158,11)]">
+                Verified buyers
+              </p>
+              <h2 className="mt-1 text-3xl font-bold text-[rgb(28,25,23)]">
+                Customer Reviews
+              </h2>
+              <p className="mx-auto mt-3 max-w-xl text-[rgb(87,83,78)]">
+                Every review comes from a buyer who actually purchased the
+                product on PixelMart.
+              </p>
+            </div>
+
+            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {reviews.slice(0, 4).map((review, index) => (
+                <motion.figure
+                  key={review._id}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ duration: 0.45, delay: index * 0.08 }}
+                  className="flex flex-col rounded-3xl border border-[rgb(231,224,213)] bg-[rgb(250,247,242)] p-6 transition hover:-translate-y-1 hover:shadow-lg"
+                >
+                  <span className="flex gap-0.5">
+                    {[1, 2, 3, 4, 5].map((value) => (
+                      <Star
+                        key={value}
+                        className={`h-4 w-4 ${
+                          value <= review.rating
+                            ? "fill-[rgb(245,158,11)] text-[rgb(245,158,11)]"
+                            : "text-[rgb(214,211,209)]"
+                        }`}
+                      />
+                    ))}
+                  </span>
+                  <blockquote className="mt-3 flex-1 text-sm leading-relaxed text-[rgb(68,64,60)]">
+                    “{review.comment}”
+                  </blockquote>
+                  <figcaption className="mt-5 flex items-center gap-3">
+                    {review.buyerImage ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={review.buyerImage}
+                        alt={review.buyerName}
+                        className="h-10 w-10 rounded-full object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[rgb(67,56,202)] font-bold text-white">
+                        {review.buyerName.charAt(0)}
+                      </span>
+                    )}
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-bold text-[rgb(28,25,23)]">
+                        {review.buyerName}
+                      </span>
+                      <Link
+                        href={`/products/${review.productId}`}
+                        className="block truncate text-xs text-[rgb(67,56,202)] hover:underline"
+                      >
+                        {review.productName}
+                      </Link>
+                    </span>
+                  </figcaption>
+                </motion.figure>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Why Choose PixelMart */}
       <section className="bg-white py-16">
