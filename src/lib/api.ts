@@ -66,3 +66,38 @@ export function getProduct(id: string) {
 export function getCreators() {
   return fetchData<Creator[]>("/api/creators");
 }
+
+// Protected calls: first ask BetterAuth for a JWT (the browser
+// cookie proves who we are), then send it to Express, which
+// verifies the signature before doing anything.
+async function authFetch<T>(path: string, body: unknown): Promise<T> {
+  const tokenRes = await fetch("/api/auth/token");
+  const { token } = await tokenRes.json();
+  const res = await fetch(`${SERVER_URL}${path}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.message || "Request failed");
+  }
+  return data;
+}
+
+export function startCheckout(productIds: string[]) {
+  return authFetch<{ url: string; orderId: string }>(
+    "/api/payments/checkout",
+    { productIds },
+  );
+}
+
+export function verifyPayment(sessionId: string) {
+  return authFetch<{ status: string; order: unknown }>(
+    "/api/payments/verify",
+    { sessionId },
+  );
+}
