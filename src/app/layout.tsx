@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { Toaster } from "sonner";
 import { CartProvider } from "@/context/cart-context";
+import AiChatWidget from "@/components/ai-chat-widget";
 import "./globals.css";
 
 const inter = Inter({
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <CartProvider>{children}</CartProvider>
+        <AiChatWidget />
         <Toaster richColors position="top-center" />
       </body>
     </html>

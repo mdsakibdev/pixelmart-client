@@ -591,3 +591,61 @@ export function removeReview(reviewId: string, reason: string) {
     { reason },
   );
 }
+
+// --- AI product recommendation (Step 11) ---
+// Public: guests can use the AI finder. The Express backend holds
+// the Gemini key; the browser never sees it.
+export interface AiRecommendation {
+  product: Product;
+  reason: string;
+}
+
+export interface AiRecommendResponse {
+  source: "ai" | "fallback";
+  message?: string;
+  recommendations: AiRecommendation[];
+}
+
+export async function recommendProducts(
+  query: string,
+): Promise<AiRecommendResponse> {
+  const res = await fetch(`${SERVER_URL}/api/ai/recommend`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ query }),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.message || "AI recommendation failed");
+  }
+  return data;
+}
+
+// --- AI chat assistant (floating widget) ---
+// Public: guests can chat. History is sent each time (server keeps
+// only the last 10). The Gemini key stays on the Express server.
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface ChatResponse {
+  source: "ai" | "fallback";
+  reply: string;
+  products: Product[];
+}
+
+export async function chatWithAssistant(
+  messages: ChatMessage[],
+): Promise<ChatResponse> {
+  const res = await fetch(`${SERVER_URL}/api/ai/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ messages }),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.message || "Assistant is unavailable right now.");
+  }
+  return data;
+}

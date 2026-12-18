@@ -4,10 +4,12 @@ import Hero from "@/components/home/hero";
 import ProductCard from "@/components/products/product-card";
 import TrendingMarquee from "@/components/home/trending-marquee";
 import HomeSections from "@/components/home/home-sections";
+import AiFinder from "@/components/home/ai-finder";
 import {
   getCategories,
   getCreators,
   getFeaturedProducts,
+  getLatestReviews,
   getTrendingProducts,
 } from "@/lib/api";
 
@@ -15,12 +17,16 @@ import {
 // server, gets real products from MongoDB, then sends ready HTML
 // to the browser. No loading spinner needed for the first paint.
 export default async function HomePage() {
-  const [featured, trending, categories, creators] = await Promise.all([
-    getFeaturedProducts(),
-    getTrendingProducts(),
-    getCategories(),
-    getCreators(),
-  ]);
+  const [featured, trending, categories, creators, reviews] =
+    await Promise.all([
+      getFeaturedProducts(),
+      getTrendingProducts(),
+      getCategories(),
+      getCreators(),
+      // Reviews are optional on the home page: if none exist yet,
+      // the section simply does not show. Never fake reviews.
+      getLatestReviews().catch(() => []),
+    ]);
 
   return (
     <>
@@ -93,8 +99,11 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* AI product finder (Step 11) */}
+      <AiFinder />
+
       {/* Featured Creators, Why Choose, How It Works, Seller banner */}
-      <HomeSections creators={creators} />
+      <HomeSections creators={creators} reviews={reviews} />
     </>
   );
 }
