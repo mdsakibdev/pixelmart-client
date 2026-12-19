@@ -44,6 +44,13 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
+  // Same email দিয়ে password account থাকলেও Google login ওই account-এই ঢুকবে
+  account: {
+    accountLinking: {
+      enabled: true,
+      trustedProviders: ["google"],
+    },
+  },
   // Google login turns on automatically when the keys are added to .env.local
   socialProviders:
     process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
