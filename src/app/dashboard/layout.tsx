@@ -116,7 +116,7 @@ export default function DashboardLayout({
           <Link
             href="/"
             title="Go to home page"
-            className="flex items-center gap-3 px-5 pb-2 pt-10 transition hover:opacity-85"
+            className="flex items-center gap-3 px-5 pb-2 pt-6 transition hover:opacity-85"
           >
             <span className="grid h-10 w-10 shrink-0 grid-cols-2 gap-[3px] rounded-xl bg-[rgb(238,242,255)] p-[7px]">
               <span className="rounded-[3px] bg-[rgb(129,140,248)]" />
@@ -135,10 +135,10 @@ export default function DashboardLayout({
           </Link>
 
           {/* menu */}
-          <p className="px-6 pb-2 pt-6 text-[11px] font-semibold uppercase tracking-[0.14em] text-[rgb(168,162,158)]">
+          <p className="px-6 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[rgb(168,162,158)]">
             Menu
           </p>
-          <nav className="flex gap-1 overflow-x-auto px-3 pb-4 lg:flex-1 lg:flex-col lg:overflow-visible">
+          <nav className="flex gap-1 overflow-x-auto px-3 pb-4 lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-y-auto">
             {menu.map((item) => {
               // Longest matching href wins, so /products/add lights
               // Add Product only, not My Products as well.
