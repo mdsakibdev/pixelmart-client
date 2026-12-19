@@ -34,7 +34,10 @@ export const auth = betterAuth({
     "https://pixelmart-client-six.vercel.app",
   ].filter(Boolean) as string[],
   secret: process.env.BETTER_AUTH_SECRET,
-  database: mongodbAdapter(db, { client }),
+  // transaction: false - with transactions on, the adapter
+  // closes the shared client on Vercel and every later
+  // sign-in fails with "Topology is closed".
+  database: mongodbAdapter(db, { client, transaction: false }),
   emailAndPassword: {
     enabled: true,
   },
