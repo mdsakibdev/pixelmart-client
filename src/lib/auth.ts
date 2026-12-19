@@ -22,6 +22,14 @@ const db = client.db("pixelmart");
 
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
+  // Origins allowed to start auth flows. Without the live
+  // origin here, Better Auth silently rejects Google sign-in
+  // in production (the button appears to do nothing).
+  trustedOrigins: [
+    process.env.BETTER_AUTH_URL,
+    "http://localhost:3000",
+    "https://pixelmart-client-six.vercel.app",
+  ].filter(Boolean) as string[],
   secret: process.env.BETTER_AUTH_SECRET,
   database: mongodbAdapter(db, { client }),
   emailAndPassword: {

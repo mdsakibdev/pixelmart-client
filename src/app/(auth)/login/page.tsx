@@ -60,7 +60,17 @@ export default function LoginPage() {
   }
 
   async function handleGoogle() {
-    await signIn.social({ provider: "google", callbackURL: callbackUrl });
+    try {
+      const { error } = await signIn.social({
+        provider: "google",
+        callbackURL: callbackUrl,
+      });
+      if (error) {
+        toast.error(error.message || "Google login failed. Please try again.");
+      }
+    } catch {
+      toast.error("Google login failed. Please try again.");
+    }
   }
 
   const inputClass =
@@ -99,7 +109,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-xl bg-[rgb(67,56,202)] py-3 font-semibold text-white shadow-lg shadow-[rgb(67,56,202)]/25 transition hover:bg-[rgb(55,48,163)] disabled:opacity-60"
+          className="w-full cursor-pointer rounded-xl bg-[rgb(67,56,202)] py-3 font-semibold text-white shadow-lg shadow-[rgb(67,56,202)]/25 transition hover:bg-[rgb(55,48,163)] disabled:opacity-60"
         >
           {loading ? "Logging in..." : "Login"}
         </button>
@@ -113,7 +123,7 @@ export default function LoginPage() {
 
       <button
         onClick={handleGoogle}
-        className="flex w-full items-center justify-center gap-3 rounded-xl border border-[rgb(231,224,213)] bg-white py-3 font-semibold text-[rgb(28,25,23)] transition hover:border-[rgb(67,56,202)]/40 hover:bg-[rgb(250,247,242)]"
+        className="flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-[rgb(231,224,213)] bg-white py-3 font-semibold text-[rgb(28,25,23)] transition hover:border-[rgb(67,56,202)]/40 hover:bg-[rgb(250,247,242)]"
       >
         <GoogleIcon />
         Continue with Google
