@@ -231,6 +231,13 @@ export function PreviewImagesUpload({
       <p className="mt-2 text-xs text-[rgb(120,113,108)]">
         You can select several images at once.
       </p>
+      <textarea
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="Or paste image URLs, one per line"
+        rows={3}
+        className="mt-2 w-full rounded-xl border border-[rgb(231,229,228)] bg-white px-4 py-3 text-sm outline-none transition focus:border-[rgb(67,56,202)] focus:ring-2 focus:ring-[rgb(238,242,255)]"
+      />
     </div>
   );
 }
