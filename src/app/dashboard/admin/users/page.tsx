@@ -10,6 +10,7 @@ import {
   updateUserRole,
   type AdminUser,
 } from "@/lib/api";
+import { useSession } from "@/lib/auth-client";
 
 const ROLE_STYLE: Record<string, string> = {
   admin: "bg-[rgb(254,243,199)] text-[rgb(146,64,14)]",
@@ -21,6 +22,8 @@ const ROLE_STYLE: Record<string, string> = {
 // block/unblock. The server refuses to demote/block the only
 // active admin and refuses self-blocking.
 export default function AdminUsersPage() {
+  const { data: session } = useSession();
+  const currentUserId = session?.user?.id;
   const [users, setUsers] = useState<AdminUser[] | null>(null);
   const [search, setSearch] = useState("");
   const [role, setRole] = useState("");
@@ -149,6 +152,11 @@ export default function AdminUsersPage() {
                 <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${ROLE_STYLE[user.role] || ROLE_STYLE.buyer}`}>
                   {user.role}
                 </span>
+                {user._id === currentUserId && (
+                  <span className="rounded-full bg-[rgb(67,56,202)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">
+                    You
+                  </span>
+                )}
                 {user.isBlocked && (
                   <span className="rounded-full bg-[rgb(254,226,226)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[rgb(185,28,28)]">
                     Blocked
@@ -166,7 +174,7 @@ export default function AdminUsersPage() {
             <div className="flex items-center gap-2">
               <select
                 value={user.role}
-                disabled={busyId === user._id}
+                disabled={busyId === user._id || user._id === currentUserId}
                 onChange={(e) => handleRole(user, e.target.value)}
                 className="rounded-full border border-[rgb(231,229,228)] bg-white px-3 py-2 text-sm font-medium capitalize outline-none transition focus:border-[rgb(67,56,202)] disabled:opacity-50"
                 aria-label={`Role for ${user.name}`}
@@ -177,7 +185,7 @@ export default function AdminUsersPage() {
               </select>
               <button
                 onClick={() => handleBlock(user)}
-                disabled={busyId === user._id}
+                disabled={busyId === user._id || user._id === currentUserId}
                 className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition disabled:opacity-50 ${
                   user.isBlocked
                     ? "border border-[rgb(187,247,208)] text-[rgb(22,101,52)] hover:bg-[rgb(34,197,94)] hover:text-white"
