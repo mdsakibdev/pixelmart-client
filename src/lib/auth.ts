@@ -33,6 +33,7 @@ export const auth = betterAuth({
     process.env.BETTER_AUTH_URL,
     "http://localhost:3000",
     "https://pixelmart-client-six.vercel.app",
+    "https://pixelmart-client.onrender.com",
   ].filter(Boolean) as string[],
   secret: process.env.BETTER_AUTH_SECRET,
   // No client option = no transactions (Better Auth docs).
