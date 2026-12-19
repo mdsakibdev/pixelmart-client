@@ -15,7 +15,6 @@ const client =
   globalForMongo.mongoClient ??
   new MongoClient(process.env.MONGODB_URI as string, {
     maxPoolSize: 10,
-    maxIdleTimeMS: 5000,
     serverSelectionTimeoutMS: 10000,
   });
 globalForMongo.mongoClient = client;
