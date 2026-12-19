@@ -4,10 +4,10 @@
 PixelMart is a multi-vendor digital product marketplace where independent creators publish and sell digital products — website templates, UI kits, source-code packages, graphics, e-books and presentation templates — while customers discover, purchase and securely download them instantly.
 
 ## Live URL
-<!-- Deploy-er por ekhane live link bosao -->
-Live Site: _to be added after deployment_
 
-Server Repository: _to be added after GitHub push_
+Live Site: https://pixelmart-client-six.vercel.app
+
+Server Repository: https://github.com/mdsakibdev/pixelmart-server
 
 ## Key Features
 - **Three role-based dashboards** — Buyer, Seller and Admin, each with real database statistics and charts
