@@ -462,12 +462,21 @@ export function setUserBlocked(userId: string, blocked: boolean) {
   });
 }
 
-export function getAdminOrders(search = "", status = "") {
+export interface AdminOrdersResponse {
+  orders: Order[];
+  total: number;
+  page: number;
+  totalPages: number;
+  pageSize: number;
+}
+
+export function getAdminOrders(search = "", status = "", page = 1, limit = 10) {
   const params = new URLSearchParams();
   if (search) params.set("search", search);
   if (status) params.set("status", status);
-  const query = params.toString();
-  return authGet<Order[]>(`/api/admin/orders${query ? `?${query}` : ""}`);
+  params.set("page", String(page));
+  params.set("limit", String(limit));
+  return authGet<AdminOrdersResponse>(`/api/admin/orders?${params.toString()}`);
 }
 
 export interface AdminPayment {
