@@ -28,7 +28,7 @@ const QUICK_QUESTIONS = [
 const GREETING: UiMessage = {
   role: "assistant",
   content:
-    "আসসালামু আলাইকুম! আমি PixelMart Bhai। কেনাকাটা, ডাউনলোড বা seller হওয়ার বিষয়ে জানতে চাইলে বলুন, আর পছন্দের product খুঁজলে আমি সাজিয়ে দিচ্ছি।",
+    "আসসালামু আলাইকুম! আমি PixelMart থেকে একজন assistant বলছি। আপনাকে কীভাবে সাহায্য করতে পারি, স্যার?",
 };
 
 // Smart support-agent avatar: detailed flat cartoon young man with a
