@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { signUp, signIn } from "@/lib/auth-client";
+import ImageUpload from "@/components/image-upload";
 
 // Requirement: Name, Email, Profile Photo, Password.
 // Password: at least 6 characters, one uppercase, one lowercase.
@@ -112,14 +113,9 @@ export default function RegisterPage() {
         </div>
         <div>
           <label className="mb-1 block text-sm font-medium">
-            Profile Photo URL <span className="text-[rgb(120,113,108)]">(optional)</span>
+            Profile Photo <span className="text-[rgb(120,113,108)]">(optional)</span>
           </label>
-          <input
-            className={inputClass}
-            value={image}
-            onChange={(e) => setImage(e.target.value)}
-            placeholder="https://example.com/photo.jpg"
-          />
+          <ImageUpload value={image} onChange={setImage} label="Profile photo" aspect="square" />
         </div>
         <div>
           <label className="mb-1 block text-sm font-medium">Password</label>

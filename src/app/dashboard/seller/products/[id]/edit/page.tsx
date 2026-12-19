@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { ImagePlus, Lock, PencilLine } from "lucide-react";
+import { Lock, PencilLine } from "lucide-react";
 import { toast } from "sonner";
 import { getCategories, getMyProduct, updateMyProduct } from "@/lib/api";
 import type { Category } from "@/types";
+import ImageUpload, { PreviewImagesUpload } from "@/components/image-upload";
 
 const FILE_TYPES = ["ZIP", "PDF", "FIG", "SKETCH", "XD", "AI", "PSD", "MP4", "DOCX", "PPTX"];
 
@@ -163,20 +164,12 @@ export default function EditProductPage() {
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
-            <label className={labelClass}>Thumbnail Image URL *</label>
-            <input required type="url" value={form.thumbnail} onChange={(e) => update("thumbnail", e.target.value)} placeholder="https://..." className={inputClass} />
-            {form.thumbnail ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={form.thumbnail} alt="Thumbnail preview" className="mt-3 aspect-video w-full rounded-2xl object-cover" />
-            ) : (
-              <div className="mt-3 flex aspect-video w-full items-center justify-center rounded-2xl bg-[rgb(250,247,242)] text-[rgb(168,162,158)]">
-                <ImagePlus className="h-8 w-8" />
-              </div>
-            )}
+            <label className={labelClass}>Thumbnail Image *</label>
+            <ImageUpload value={form.thumbnail} onChange={(url) => update("thumbnail", url)} label="Thumbnail" />
           </div>
           <div>
-            <label className={labelClass}>Preview Image URLs <span className="font-normal text-[rgb(120,113,108)]">(one per line)</span></label>
-            <textarea rows={4} value={form.previewImages} onChange={(e) => update("previewImages", e.target.value)} placeholder={"https://...\nhttps://..."} className={inputClass} />
+            <label className={labelClass}>Preview Images</label>
+            <PreviewImagesUpload value={form.previewImages} onChange={(value) => update("previewImages", value)} />
           </div>
         </div>
 

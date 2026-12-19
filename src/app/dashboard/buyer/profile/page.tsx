@@ -6,6 +6,7 @@ import { motion } from "motion/react";
 import { BadgeCheck, CalendarDays, Camera, Mail, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { updateUser, useSession } from "@/lib/auth-client";
+import ImageUpload from "@/components/image-upload";
 
 // Professional profile: cover banner, overlapping avatar, account
 // facts, and an edit form. Name/photo are editable through
@@ -164,18 +165,13 @@ function ProfileForm({
                   className="mt-1.5 w-full rounded-xl border border-[rgb(231,229,228)] bg-white px-4 py-3 text-sm outline-none transition focus:border-[rgb(67,56,202)] focus:ring-4 focus:ring-[rgb(238,242,255)]"
                 />
               </label>
-              <label className="block">
-                <span className="flex items-center gap-1.5 text-sm font-medium text-[rgb(28,25,23)]">
+              <div className="block">
+                <span className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-[rgb(28,25,23)]">
                   <Camera className="h-4 w-4 text-[rgb(120,113,108)]" />
-                  Profile photo URL
+                  Profile photo
                 </span>
-                <input
-                  value={image}
-                  onChange={(event) => setImage(event.target.value)}
-                  placeholder="https://example.com/photo.jpg"
-                  className="mt-1.5 w-full rounded-xl border border-[rgb(231,229,228)] bg-white px-4 py-3 text-sm outline-none transition focus:border-[rgb(67,56,202)] focus:ring-4 focus:ring-[rgb(238,242,255)]"
-                />
-              </label>
+                <ImageUpload value={image} onChange={setImage} label="Profile photo" aspect="square" />
+              </div>
             </div>
 
             <div className="mt-6 flex items-center gap-3">
