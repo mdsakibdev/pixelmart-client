@@ -49,6 +49,7 @@ export const auth = betterAuth({
     accountLinking: {
       enabled: true,
       trustedProviders: ["google"],
+      requireLocalEmailVerified: false,
     },
   },
   // Google login turns on automatically when the keys are added to .env.local
