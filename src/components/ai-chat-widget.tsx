@@ -43,21 +43,21 @@ function BhaiAvatar({ size = 40 }: { size?: number }) {
       style={{
         width: size,
         height: size,
-        border: "2px solid rgb(67,56,202)",
+        border: "2px solid rgb(217,119,6)",
         background:
-          "linear-gradient(160deg, rgb(238,242,255) 0%, rgb(199,210,254) 100%)",
+          "linear-gradient(160deg, rgb(255,251,235) 0%, rgb(253,230,138) 100%)",
       }}
       aria-hidden="true"
     >
       <svg viewBox="0 0 100 100" width={size} height={size} role="img">
         <defs>
           <linearGradient id={`bhai-bg-${uid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="rgb(238,242,255)" />
-            <stop offset="100%" stopColor="rgb(199,210,254)" />
+            <stop offset="0%" stopColor="rgb(255,251,235)" />
+            <stop offset="100%" stopColor="rgb(253,230,138)" />
           </linearGradient>
           <linearGradient id={`bhai-shirt-${uid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="rgb(79,70,229)" />
-            <stop offset="100%" stopColor="rgb(55,48,163)" />
+            <stop offset="0%" stopColor="rgb(251,191,36)" />
+            <stop offset="100%" stopColor="rgb(217,119,6)" />
           </linearGradient>
         </defs>
         <circle cx="50" cy="50" r="50" fill={`url(#bhai-bg-${uid})`} />
@@ -69,11 +69,11 @@ function BhaiAvatar({ size = 40 }: { size?: number }) {
           fill={`url(#bhai-shirt-${uid})`}
         />
         {/* shirt placket + buttons */}
-        <path d="M50 80 L50 100" stroke="rgb(55,48,163)" strokeWidth="2.4" />
-        <circle cx="50" cy="87" r="1.7" fill="rgb(199,210,254)" />
-        <circle cx="50" cy="94" r="1.7" fill="rgb(199,210,254)" />
+        <path d="M50 80 L50 100" stroke="rgb(217,119,6)" strokeWidth="2.4" />
+        <circle cx="50" cy="87" r="1.7" fill="rgb(253,230,138)" />
+        <circle cx="50" cy="94" r="1.7" fill="rgb(253,230,138)" />
         {/* amber collar */}
-        <path d="M39 70 L50 82 L61 70 L56 67.5 L50 74.5 L44 67.5 Z" fill="rgb(245,158,11)" />
+        <path d="M39 70 L50 82 L61 70 L56 67.5 L50 74.5 L44 67.5 Z" fill="rgb(217,119,6)" />
         {/* neck with shadow */}
         <rect x="43.5" y="56" width="13" height="15" rx="5.5" fill="rgb(233,180,140)" />
         <path d="M43.5 60 Q50 65 56.5 60 L56.5 56 L43.5 56 Z" fill="rgb(214,150,105)" opacity="0.7" />
@@ -126,8 +126,8 @@ function BhaiAvatar({ size = 40 }: { size?: number }) {
         {/* ear cups */}
         <rect x="24.5" y="40" width="8.5" height="15" rx="4.2" fill="rgb(28,25,23)" />
         <rect x="67" y="40" width="8.5" height="15" rx="4.2" fill="rgb(28,25,23)" />
-        <rect x="26.8" y="43.5" width="3.6" height="8" rx="1.8" fill="rgb(245,158,11)" />
-        <rect x="69.6" y="43.5" width="3.6" height="8" rx="1.8" fill="rgb(245,158,11)" />
+        <rect x="26.8" y="43.5" width="3.6" height="8" rx="1.8" fill="rgb(217,119,6)" />
+        <rect x="69.6" y="43.5" width="3.6" height="8" rx="1.8" fill="rgb(217,119,6)" />
         {/* mic boom to mouth */}
         <path
           d="M71.5 54 C71 62 66 66.5 59.5 66"
@@ -137,7 +137,7 @@ function BhaiAvatar({ size = 40 }: { size?: number }) {
           strokeLinecap="round"
         />
         <circle cx="58" cy="65.8" r="3" fill="rgb(28,25,23)" />
-        <circle cx="58" cy="65.8" r="1.3" fill="rgb(245,158,11)" />
+        <circle cx="58" cy="65.8" r="1.3" fill="rgb(217,119,6)" />
       </svg>
     </span>
   );
@@ -224,8 +224,8 @@ export default function AiChatWidget() {
           0% {
             transform: scale(1);
             opacity: 0.55;
-            background-color: rgba(55,48,163,0.55);
-            box-shadow: 0 0 0 0 rgba(55,48,163,0.45);
+            background-color: rgba(217,119,6,0.55);
+            box-shadow: 0 0 0 0 rgba(217,119,6,0.45);
           }
           50% {
             transform: scale(1.55);
@@ -236,13 +236,13 @@ export default function AiChatWidget() {
           100% {
             transform: scale(1);
             opacity: 0.55;
-            background-color: rgba(55,48,163,0.55);
-            box-shadow: 0 0 0 0 rgba(55,48,163,0.45);
+            background-color: rgba(217,119,6,0.55);
+            box-shadow: 0 0 0 0 rgba(217,119,6,0.45);
           }
         }
         @keyframes bhai-pulse-shadow {
           0%, 100% {
-            box-shadow: 0 12px 34px rgba(49,46,129,0.55), 0 0 0 5px rgba(67,56,202,0.28);
+            box-shadow: 0 12px 34px rgba(180,83,9,0.55), 0 0 0 5px rgba(217,119,6,0.28);
           }
           50% {
             box-shadow: 0 6px 18px rgba(165,180,252,0.25), 0 0 0 16px rgba(165,180,252,0.10);
@@ -260,7 +260,7 @@ export default function AiChatWidget() {
       `}</style>
 
       {/* Floating avatar button, bottom-right, with pulse rings */}
-      <div className="fixed right-5 bottom-5 z-50 h-16 w-16">
+      <div className="fixed right-5 bottom-9 z-50 h-16 w-16">
         {!open && (
           <>
             <span
@@ -279,14 +279,14 @@ export default function AiChatWidget() {
         aria-label={open ? "Close assistant" : "Open PixelMart Bhai"}
         className="bhai-pulse-button relative flex h-16 w-16 cursor-pointer items-center justify-center rounded-full bg-white transition-[filter] duration-300 hover:brightness-95"
         style={{
-          border: "3px solid rgb(67,56,202)",
+          border: "3px solid rgb(217,119,6)",
         }}
         whileTap={{ scale: 0.95 }}
       >
         {open ? (
           <span
             className="flex h-full w-full items-center justify-center rounded-full text-white"
-            style={{ backgroundColor: "rgb(67,56,202)" }}
+            style={{ backgroundColor: "rgb(217,119,6)" }}
           >
             <X className="h-7 w-7" />
           </span>
@@ -306,7 +306,7 @@ export default function AiChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.97 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
-            className="fixed right-4 bottom-24 origin-bottom-right z-50 flex h-[min(600px,calc(100dvh-8rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border bg-white shadow-2xl"
+            className="fixed right-4 bottom-28 origin-bottom-right z-50 flex h-[min(600px,calc(100dvh-8rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border bg-white shadow-2xl"
             style={{ borderColor: "rgb(231,229,228)" }}
           >
             {/* Header: avatar + name, reset + close top-right */}
@@ -325,7 +325,7 @@ export default function AiChatWidget() {
                 <p className="mt-0.5 flex items-center gap-1 text-xs text-stone-500">
                   <Sparkles
                     className="h-3.5 w-3.5"
-                    style={{ color: "rgb(245,158,11)" }}
+                    style={{ color: "rgb(217,119,6)" }}
                   />
                   AI Assistance
                 </p>
@@ -361,7 +361,7 @@ export default function AiChatWidget() {
                     <div
                       className="max-w-[82%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap"
                       style={{
-                        backgroundColor: "rgb(67,56,202)",
+                        backgroundColor: "rgb(217,119,6)",
                         color: "rgb(255,255,255)",
                         borderBottomRightRadius: 6,
                       }}
@@ -416,7 +416,7 @@ export default function AiChatWidget() {
                                 <span className="mt-0.5 flex items-center gap-2 text-xs text-stone-500">
                                   <span
                                     className="font-bold"
-                                    style={{ color: "rgb(67,56,202)" }}
+                                    style={{ color: "rgb(217,119,6)" }}
                                   >
                                     ${product.price}
                                   </span>
@@ -425,8 +425,8 @@ export default function AiChatWidget() {
                                       <Star
                                         className="h-3 w-3"
                                         style={{
-                                          color: "rgb(245,158,11)",
-                                          fill: "rgb(245,158,11)",
+                                          color: "rgb(217,119,6)",
+                                          fill: "rgb(217,119,6)",
                                         }}
                                       />
                                       {product.rating.toFixed(1)}
@@ -459,7 +459,7 @@ export default function AiChatWidget() {
                       <motion.span
                         key={dot}
                         className="h-2 w-2 rounded-full"
-                        style={{ backgroundColor: "rgb(67,56,202)" }}
+                        style={{ backgroundColor: "rgb(217,119,6)" }}
                         animate={{ opacity: [0.25, 1, 0.25], y: [0, -3, 0] }}
                         transition={{
                           duration: 0.9,
@@ -482,7 +482,7 @@ export default function AiChatWidget() {
                       onClick={() => send(question)}
                       className="block w-full rounded-2xl border bg-white px-4 py-3 text-left text-sm font-medium shadow-sm transition hover:shadow"
                       style={{
-                        borderColor: "rgb(199,210,254)",
+                        borderColor: "rgb(253,230,138)",
                         color: "rgb(28,25,23)",
                       }}
                     >
@@ -503,7 +503,7 @@ export default function AiChatWidget() {
             >
               <div
                 className="flex items-center gap-2 rounded-full border-2 bg-white py-1.5 pr-1.5 pl-5"
-                style={{ borderColor: "rgb(199,210,254)" }}
+                style={{ borderColor: "rgb(253,230,138)" }}
               >
                 <input
                   value={input}
@@ -518,7 +518,7 @@ export default function AiChatWidget() {
                   disabled={typing || !input.trim()}
                   aria-label="Send message"
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white transition disabled:opacity-40"
-                  style={{ backgroundColor: "rgb(67,56,202)" }}
+                  style={{ backgroundColor: "rgb(217,119,6)" }}
                 >
                   <ArrowUp className="h-5 w-5" />
                 </button>
