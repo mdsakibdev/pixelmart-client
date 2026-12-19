@@ -14,7 +14,10 @@ const client =
   globalForMongo.mongoClient ??
   new MongoClient(process.env.MONGODB_URI as string, {
     maxPoolSize: 10,
-    maxIdleTimeMS: 60000,
+    // No maxIdleTimeMS: on Vercel the function freezes
+    // between requests, and an idle-closed topology
+    // then fails every sign-in with "Topology is closed".
+    serverSelectionTimeoutMS: 10000,
   });
 globalForMongo.mongoClient = client;
 
