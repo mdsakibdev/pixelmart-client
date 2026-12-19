@@ -26,7 +26,7 @@ const SECTIONS = [
   },
   {
     title: "Your choices",
-    text: "You can update your name and photo from your dashboard profile. To request account deletion or a copy of your data, email support@pixelmart.com.",
+    text: "You can update your name and photo from your dashboard profile. To request account deletion or a copy of your data, email abdurrazzaqsakib@gmail.com.",
   },
 ];
 

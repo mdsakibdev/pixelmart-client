@@ -138,11 +138,11 @@ export default function Footer() {
             </li>
             <li className="flex items-start gap-2.5">
               <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[rgb(245,158,11)]" />
-              support@pixelmart.com
+              abdurrazzaqsakib@gmail.com
             </li>
             <li className="flex items-start gap-2.5">
               <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[rgb(245,158,11)]" />
-              +880 1XXX-XXXXXX
+              +880 1876-271346
             </li>
           </ul>
         </div>

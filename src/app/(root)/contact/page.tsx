@@ -2,19 +2,24 @@
 
 import { useState } from "react";
 import { motion } from "motion/react";
-import { Clock, Mail, MapPin, Send } from "lucide-react";
+import { Clock, Mail, MapPin, Phone, Send } from "lucide-react";
 import { toast } from "sonner";
 
 // Contact page. Honest approach: PixelMart has no mail server yet,
 // so the form does NOT pretend to send. It opens the visitor's own
-// email app with the message pre-filled to support@pixelmart.com.
-const SUPPORT_EMAIL = "support@pixelmart.com";
+// email app with the message pre-filled to abdurrazzaqsakib@gmail.com.
+const SUPPORT_EMAIL = "abdurrazzaqsakib@gmail.com";
 
 const CARDS = [
   {
     icon: Mail,
     title: "Email us",
     lines: [SUPPORT_EMAIL, "We reply within 1-2 business days."],
+  },
+  {
+    icon: Phone,
+    title: "Call us",
+    lines: ["+880 1876-271346", "Saturday - Thursday, 10 AM - 8 PM."],
   },
   {
     icon: MapPin,
