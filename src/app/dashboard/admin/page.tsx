@@ -27,6 +27,43 @@ import { useSession } from "@/lib/auth-client";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+type ChartPoint = {
+  label: string;
+  revenue: number;
+  commission: number;
+  orders: number;
+};
+
+// Custom tooltip card: month, revenue, the admin's 10%
+// commission and paid order count for that month.
+function RevenueTooltip({
+  active,
+  payload,
+}: {
+  active?: boolean;
+  payload?: { payload: ChartPoint }[];
+}) {
+  if (!active || !payload?.length) return null;
+  const point = payload[0].payload;
+  return (
+    <div className="rounded-2xl border border-[rgb(231,229,228)] bg-white px-4 py-3 shadow-xl">
+      <p className="text-xs font-semibold uppercase tracking-wide text-[rgb(168,162,158)]">
+        {point.label}
+      </p>
+      <p className="mt-1 text-lg font-bold tabular-nums text-[rgb(28,25,23)]">
+        ${point.revenue.toFixed(2)}
+        <span className="ml-1.5 text-xs font-medium text-[rgb(120,113,108)]">revenue</span>
+      </p>
+      <p className="mt-0.5 text-sm tabular-nums text-[rgb(67,56,202)]">
+        ${point.commission.toFixed(2)} commission (10%)
+      </p>
+      <p className="text-xs tabular-nums text-[rgb(120,113,108)]">
+        {point.orders} paid {point.orders === 1 ? "order" : "orders"}
+      </p>
+    </div>
+  );
+}
+
 // Admin overview: every number comes from server aggregation
 // over real users/products/orders. Revenue counts paid orders
 // only; platform commission is 10% of that.
@@ -49,15 +86,34 @@ export default function AdminOverviewPage() {
     };
   }, []);
 
-  const chartData = useMemo(
-    () =>
-      (overview?.monthlyRevenue || []).map((row) => ({
-        label: `${MONTHS[row.month - 1]} ${String(row.year).slice(2)}`,
-        revenue: row.revenue,
-        orders: row.orders,
-      })),
-    [overview],
-  );
+  // Build a continuous month series. With only one month of
+  // sales a lone dot looks broken, so we show at least the
+  // last 6 months ending at the latest sale, filling empty
+  // months with 0 — the curve then rises to the real month.
+  const chartData = useMemo(() => {
+    const rows = overview?.monthlyRevenue || [];
+    if (rows.length === 0) return [];
+
+    const byKey = new Map(rows.map((row) => [`${row.year}-${row.month}`, row]));
+    const last = rows[rows.length - 1];
+    const first = rows[0];
+    const span =
+      (last.year - first.year) * 12 + (last.month - first.month) + 1;
+    const count = Math.max(span, 6);
+
+    return Array.from({ length: count }, (_, index) => {
+      const offset = count - 1 - index;
+      const date = new Date(last.year, last.month - 1 - offset, 1);
+      const row = byKey.get(`${date.getFullYear()}-${date.getMonth() + 1}`);
+      const revenue = row?.revenue || 0;
+      return {
+        label: `${MONTHS[date.getMonth()]} ${String(date.getFullYear()).slice(2)}`,
+        revenue,
+        commission: Math.round(revenue * 0.1 * 100) / 100,
+        orders: row?.orders || 0,
+      };
+    });
+  }, [overview]);
 
   const stats = [
     {
@@ -177,32 +233,64 @@ export default function AdminOverviewPage() {
         transition={{ duration: 0.45, delay: 0.26 }}
         className="mt-6 rounded-3xl border border-[rgb(231,229,228)] bg-white p-6 shadow-sm"
       >
-        <h2 className="font-bold text-[rgb(28,25,23)]">Monthly Revenue</h2>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 className="font-bold text-[rgb(28,25,23)]">Monthly Revenue</h2>
+            <p className="mt-0.5 text-sm text-[rgb(120,113,108)]">
+              Paid orders only — hover a month to see your 10% commission.
+            </p>
+          </div>
+          <span className="rounded-full bg-[rgb(238,242,255)] px-3 py-1 text-xs font-semibold text-[rgb(67,56,202)]">
+            Last {chartData.length || 6} months
+          </span>
+        </div>
         {chartData.length === 0 ? (
           <p className="py-10 text-center text-sm text-[rgb(87,83,78)]">
             No paid orders yet — the revenue chart appears after the first sale.
           </p>
         ) : (
-          <div className="mt-4 h-64">
+          <div className="mt-4 h-72">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: -12 }}>
+              <AreaChart data={chartData} margin={{ top: 12, right: 12, bottom: 0, left: 0 }}>
                 <defs>
                   <linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="rgb(67,56,202)" stopOpacity={0.35} />
-                    <stop offset="100%" stopColor="rgb(67,56,202)" stopOpacity={0} />
+                    <stop offset="0%" stopColor="rgb(67,56,202)" stopOpacity={0.45} />
+                    <stop offset="55%" stopColor="rgb(99,102,241)" stopOpacity={0.18} />
+                    <stop offset="100%" stopColor="rgb(245,158,11)" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid vertical={false} stroke="rgb(245,245,244)" />
-                <XAxis dataKey="label" tick={{ fontSize: 12, fill: "rgb(120,113,108)" }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 12, fill: "rgb(120,113,108)" }} axisLine={false} tickLine={false} tickFormatter={(value: number) => `$${value}`} />
-                <Tooltip
-                  formatter={(value, name) => [
-                    name === "revenue" ? `$${Number(value).toFixed(2)}` : value,
-                    name === "revenue" ? "Revenue" : "Orders",
-                  ]}
-                  contentStyle={{ borderRadius: 12, border: "1px solid rgb(231,229,228)", fontSize: 13 }}
+                <CartesianGrid vertical={false} stroke="rgb(231,229,228)" strokeDasharray="3 6" />
+                <XAxis
+                  dataKey="label"
+                  tick={{ fontSize: 12, fill: "rgb(120,113,108)" }}
+                  axisLine={false}
+                  tickLine={false}
+                  tickMargin={10}
                 />
-                <Area type="monotone" dataKey="revenue" stroke="rgb(67,56,202)" strokeWidth={2.5} fill="url(#revenueFill)" />
+                <YAxis
+                  tick={{ fontSize: 12, fill: "rgb(120,113,108)" }}
+                  axisLine={false}
+                  tickLine={false}
+                  width={52}
+                  domain={[0, (dataMax: number) => Math.max(100, Math.ceil(dataMax * 1.2))]}
+                  tickFormatter={(value: number) =>
+                    value >= 1000 ? `$${(value / 1000).toFixed(value % 1000 === 0 ? 0 : 1)}k` : `$${value}`
+                  }
+                />
+                <Tooltip
+                  content={<RevenueTooltip />}
+                  cursor={{ stroke: "rgb(67,56,202)", strokeOpacity: 0.25, strokeDasharray: "4 4" }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="revenue"
+                  stroke="rgb(67,56,202)"
+                  strokeWidth={3}
+                  fill="url(#revenueFill)"
+                  dot={{ r: 4, fill: "rgb(255,255,255)", stroke: "rgb(67,56,202)", strokeWidth: 2.5 }}
+                  activeDot={{ r: 6, fill: "rgb(245,158,11)", stroke: "rgb(255,255,255)", strokeWidth: 2.5 }}
+                  animationDuration={900}
+                />
               </AreaChart>
             </ResponsiveContainer>
           </div>
