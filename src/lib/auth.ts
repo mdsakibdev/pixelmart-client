@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
+import { attachDatabasePool } from "@vercel/functions";
 
 // Use ONE shared MongoDB client for the whole app.
 // (Learned from FixMate: a new client on every load piles up
@@ -14,12 +15,13 @@ const client =
   globalForMongo.mongoClient ??
   new MongoClient(process.env.MONGODB_URI as string, {
     maxPoolSize: 10,
-    // No maxIdleTimeMS: on Vercel the function freezes
-    // between requests, and an idle-closed topology
-    // then fails every sign-in with "Topology is closed".
+    maxIdleTimeMS: 5000,
     serverSelectionTimeoutMS: 10000,
   });
 globalForMongo.mongoClient = client;
+// Vercel Fluid Compute: release idle connections before
+// the instance suspends, so the topology never goes stale.
+attachDatabasePool(client);
 
 const db = client.db("pixelmart");
 
