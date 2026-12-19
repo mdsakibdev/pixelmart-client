@@ -17,16 +17,26 @@ import {
 // server, gets real products from MongoDB, then sends ready HTML
 // to the browser. No loading spinner needed for the first paint.
 export default async function HomePage() {
-  const [featured, trending, categories, creators, reviews] =
-    await Promise.all([
+  // allSettled, not all: if the Express server is cold-starting
+  // and one call fails, the rest of the home page must still
+  // open. A failed section shows empty for that visit instead
+  // of crashing the whole page into the error screen.
+  const [featuredR, trendingR, categoriesR, creatorsR, reviewsR] =
+    await Promise.allSettled([
       getFeaturedProducts(),
       getTrendingProducts(),
       getCategories(),
       getCreators(),
       // Reviews are optional on the home page: if none exist yet,
       // the section simply does not show. Never fake reviews.
-      getLatestReviews().catch(() => []),
+      getLatestReviews(),
     ]);
+  const featured = featuredR.status === "fulfilled" ? featuredR.value : [];
+  const trending = trendingR.status === "fulfilled" ? trendingR.value : [];
+  const categories =
+    categoriesR.status === "fulfilled" ? categoriesR.value : [];
+  const creators = creatorsR.status === "fulfilled" ? creatorsR.value : [];
+  const reviews = reviewsR.status === "fulfilled" ? reviewsR.value : [];
 
   return (
     <>

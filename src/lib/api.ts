@@ -12,16 +12,35 @@ async function fetchData<T>(path: string): Promise<T> {
   return res.json();
 }
 
+// Public reads must never crash a whole page. On Vercel the
+// Express server sleeps between visits; the first request
+// after a quiet period can be slow or time out while it
+// wakes up (cold start). If that throws inside a Server
+// Component, Next.js shows the full-page error screen.
+// So public list reads fall back to empty data instead:
+// the page still opens, sections just show empty for that
+// one visit, and the next visit is warm and full.
+// Protected/user-action calls below still throw on purpose,
+// because the user must see that their action failed.
+async function fetchList<T>(path: string): Promise<T[]> {
+  try {
+    const data = await fetchData<T[]>(path);
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
 export function getFeaturedProducts() {
-  return fetchData<Product[]>("/api/products/featured");
+  return fetchList<Product>("/api/products/featured");
 }
 
 export function getTrendingProducts() {
-  return fetchData<Product[]>("/api/products/trending");
+  return fetchList<Product>("/api/products/trending");
 }
 
 export function getCategories() {
-  return fetchData<Category[]>("/api/categories");
+  return fetchList<Category>("/api/categories");
 }
 
 export interface ProductsResponse {
@@ -54,17 +73,28 @@ export function getProducts(filters: ProductFilters) {
       params.set(key, String(value));
     }
   });
-  return fetchData<ProductsResponse>(`/api/products?${params.toString()}`);
+  return fetchData<ProductsResponse>(`/api/products?${params.toString()}`).catch(
+    () => ({
+      products: [],
+      total: 0,
+      page: filters.page || 1,
+      totalPages: 1,
+      pageSize: filters.limit || 9,
+    }),
+  );
 }
 
-export function getProduct(id: string) {
-  return fetchData<Product>(`/api/products/${id}`);
+// Returns null when the product does not exist OR the
+// server could not answer (cold start). The product page
+// turns null into the Not Found page instead of crashing.
+export function getProduct(id: string): Promise<Product | null> {
+  return fetchData<Product>(`/api/products/${id}`).catch(() => null);
 }
 
 // Featured creators: Express groups products by seller with a
 // MongoDB aggregation, so counts and sales arrive ready-made.
 export function getCreators() {
-  return fetchData<Creator[]>("/api/creators");
+  return fetchList<Creator>("/api/creators");
 }
 
 // Protected calls: first ask BetterAuth for a JWT (the browser
@@ -526,11 +556,11 @@ export interface ReviewEligibility {
 
 // Public: guests can read reviews.
 export function getProductReviews(productId: string) {
-  return fetchData<Review[]>(`/api/reviews/product/${productId}`);
+  return fetchList<Review>(`/api/reviews/product/${productId}`);
 }
 
 export function getLatestReviews() {
-  return fetchData<Review[]>("/api/reviews/latest");
+  return fetchList<Review>("/api/reviews/latest");
 }
 
 export function getReviewEligibility(productId: string) {

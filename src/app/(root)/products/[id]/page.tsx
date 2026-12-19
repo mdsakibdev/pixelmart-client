@@ -18,10 +18,11 @@ export default async function ProductDetailsPage({
 }) {
   const { id } = await params;
 
-  let product;
-  try {
-    product = await getProduct(id);
-  } catch {
+  // getProduct returns null if the product does not exist or
+  // the server could not answer (cold start) — show the
+  // Not Found page instead of crashing.
+  const product = await getProduct(id);
+  if (!product) {
     notFound();
   }
 
