@@ -1,11 +1,13 @@
 # PixelMart — Digital Product Marketplace (Client)
 
+![PixelMart Home](public/screenshot.png)
+
 ## Purpose
 PixelMart is a multi-vendor digital product marketplace where independent creators publish and sell digital products — website templates, UI kits, source-code packages, graphics, e-books and presentation templates — while customers discover, purchase and securely download them instantly.
 
 ## Live URL
 
-Live Site: https://pixelmart-client-six.vercel.app
+Live Site: https://pixelmart-client.onrender.com
 
 Server Repository: https://github.com/mdsakibdev/pixelmart-server
 
